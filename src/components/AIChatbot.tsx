@@ -193,9 +193,11 @@ export const AIChatbot = () => {
               end={{ x: 1, y: 0 }}
               className="px-5 py-4 flex-row items-center justify-between"
             >
-              <View className="flex-row items-center">
-                <Sparkles size={24} color="#fff" />
-                <View className="ml-3">
+              <View className="flex-row items-center flex-1">
+                <View className="items-center justify-center">
+                  <Sparkles size={24} color="#fff" />
+                </View>
+                <View className="ml-3 justify-center">
                   <Text className="text-white font-bold text-lg">Zakat Assistant</Text>
                   <Text className="text-emerald-100 text-xs">Ask me anything</Text>
                 </View>
