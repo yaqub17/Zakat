@@ -171,8 +171,9 @@ export const AIChatbot = () => {
       {/* Chat Window */}
       {isOpen && (
         <View
-          className="absolute bottom-24 right-6 w-[340px] rounded-3xl overflow-hidden"
+          className="absolute right-6 w-[340px] rounded-3xl overflow-hidden"
           style={{
+            bottom: 110,
             height: 500,
             shadowColor: "#000",
             shadowOffset: { width: 0, height: 10 },
@@ -302,7 +303,7 @@ export const AIChatbot = () => {
       <Animated.View
         style={{
           position: "absolute",
-          bottom: 24,
+          bottom: 100,
           right: 24,
           transform: [{ scale: scaleAnim }],
         }}
