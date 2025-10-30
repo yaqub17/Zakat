@@ -414,6 +414,7 @@ const DonationsScreen = ({ navigation, route }: Props) => {
         onAddDonation={() => navigation.navigate("AddDonationModalScreen")}
         onCalculateZakat={() => navigation.navigate("ZakatTab")}
         onAskAssistant={() => setShowAssistant(true)}
+        onCloseAssistant={() => setShowAssistant(false)}
         assistantOpen={showAssistant}
       />
 

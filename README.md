@@ -75,8 +75,9 @@ Zakatify helps Muslims manage their charitable giving by:
   - Available on all main screens (Home, Donations, Zakat)
   - Beautiful labels and color-coded buttons
   - Controls AI Chatbot visibility through parent component state
-  - **FIXED: Auto-close on assistant open** - FAB menu now automatically closes and icon resets to + when assistant opens
+  - **FIXED: Auto-close on assistant open** - FAB menu automatically closes and icon resets to + when assistant opens
   - **FIXED: Icon rotation timing** - Plus icon properly animates back to + when any action is selected
+  - **FIXED: Close assistant via FAB** - Clicking FAB button when assistant is open now closes the assistant
 
 - **Enhanced Navigation**: Better tab bar experience
   - **Filled icons** for active tabs

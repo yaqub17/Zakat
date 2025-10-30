@@ -12,10 +12,11 @@ interface FABProps {
   onAddDonation?: () => void;
   onCalculateZakat?: () => void;
   onAskAssistant?: () => void;
+  onCloseAssistant?: () => void;
   assistantOpen?: boolean;
 }
 
-export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAskAssistant, assistantOpen }) => {
+export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAskAssistant, onCloseAssistant, assistantOpen }) => {
   const [isOpen, setIsOpen] = useState(false);
   const navigation = useNavigation<RootStackScreenProps<"Tabs">["navigation"]>();
   const [rotation] = useState(new Animated.Value(0));
@@ -41,6 +42,15 @@ export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAsk
   }, [assistantOpen, isOpen, rotation, scale]);
 
   const toggleMenu = () => {
+    // If assistant is open, close it instead of opening menu
+    if (assistantOpen) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      if (onCloseAssistant) {
+        onCloseAssistant();
+      }
+      return;
+    }
+
     const toValue = isOpen ? 0 : 1;
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

@@ -784,6 +784,7 @@ const ZakatScreen = ({ navigation }: Props) => {
           }
         }}
         onAskAssistant={() => setShowAssistant(true)}
+        onCloseAssistant={() => setShowAssistant(false)}
         assistantOpen={showAssistant}
       />
 
