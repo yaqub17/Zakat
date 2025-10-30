@@ -191,22 +191,44 @@ export const AIChatbot = () => {
               colors={["#059669", "#047857"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              className="px-4 py-3 flex-row items-center justify-between"
+              style={{
+                paddingHorizontal: 16,
+                paddingVertical: 12,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
             >
-              <View className="flex-row items-center flex-1 mr-2">
-                <View className="items-center justify-center">
-                  <Sparkles size={20} color="#fff" />
-                </View>
-                <View className="ml-2 justify-center flex-1">
-                  <Text className="text-white font-bold text-base" numberOfLines={1}>
+              <View style={{ flexDirection: "row", alignItems: "center", flex: 1, marginRight: 8 }}>
+                <Sparkles size={20} color="#fff" />
+                <View style={{ marginLeft: 12, flex: 1, justifyContent: "center" }}>
+                  <Text
+                    style={{
+                      color: "#ffffff",
+                      fontWeight: "700",
+                      fontSize: 16,
+                    }}
+                    numberOfLines={1}
+                  >
                     Zakat Assistant
                   </Text>
-                  <Text className="text-emerald-100 text-xs" numberOfLines={1}>
+                  <Text
+                    style={{
+                      color: "#A7F3D0",
+                      fontSize: 12,
+                      marginTop: 2,
+                    }}
+                    numberOfLines={1}
+                  >
                     Ask me anything
                   </Text>
                 </View>
               </View>
-              <Pressable onPress={handleToggle} className="p-1.5 active:opacity-70">
+              <Pressable
+                onPress={handleToggle}
+                style={{ padding: 6 }}
+                android_ripple={{ color: "rgba(255,255,255,0.2)" }}
+              >
                 <X size={20} color="#fff" />
               </Pressable>
             </LinearGradient>
