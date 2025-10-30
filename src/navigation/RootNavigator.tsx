@@ -53,9 +53,16 @@ const BottomTabNavigator = () => {
         headerShown: false,
         tabBarActiveTintColor: "#059669",
         tabBarInactiveTintColor: "#78716C",
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: "600",
+        },
         tabBarStyle: {
           position: "absolute",
           borderTopWidth: 0,
+          height: 85,
+          paddingBottom: 8,
+          paddingTop: 8,
         },
         tabBarBackground: () => (
           <BlurView tint="light" intensity={50} style={StyleSheet.absoluteFill} />
@@ -70,17 +77,29 @@ const BottomTabNavigator = () => {
       <BottomTab.Screen
         name="HomeTab"
         component={HomeScreen}
-        options={{
+        options={({ route }) => ({
           title: "Dashboard",
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
-        }}
+          tabBarIcon: ({ color, size, focused }) => (
+            <Home size={size} color={color} fill={focused ? color : "none"} strokeWidth={focused ? 2.5 : 2} />
+          ),
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: "700",
+          },
+        })}
       />
       <BottomTab.Screen
         name="DonationsTab"
         component={DonationsScreen}
         options={{
           title: "Donations",
-          tabBarIcon: ({ color, size }) => <Heart size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Heart size={size} color={color} fill={focused ? color : "none"} strokeWidth={focused ? 2.5 : 2} />
+          ),
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: "700",
+          },
         }}
       />
       <BottomTab.Screen
@@ -88,7 +107,13 @@ const BottomTabNavigator = () => {
         component={ZakatScreen}
         options={{
           title: "Zakat",
-          tabBarIcon: ({ color, size }) => <Calculator size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <Calculator size={size} color={color} fill={focused ? color : "none"} strokeWidth={focused ? 2.5 : 2} />
+          ),
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: "700",
+          },
         }}
       />
       <BottomTab.Screen
@@ -96,7 +121,13 @@ const BottomTabNavigator = () => {
         component={ProfileScreen}
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
+          tabBarIcon: ({ color, size, focused }) => (
+            <User size={size} color={color} fill={focused ? color : "none"} strokeWidth={focused ? 2.5 : 2} />
+          ),
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: "700",
+          },
         }}
       />
     </BottomTab.Navigator>

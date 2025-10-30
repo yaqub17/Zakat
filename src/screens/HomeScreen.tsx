@@ -1,19 +1,24 @@
-import React from "react";
-import { Text, View, ScrollView, Pressable, ActivityIndicator } from "react-native";
+import React, { useState } from "react";
+import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink } from "lucide-react-native";
+import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { differenceInDays } from "date-fns";
 
 import { api } from "@/lib/api";
 import type { GetDashboardResponse } from "@/shared/contracts";
 import type { BottomTabScreenProps } from "@/navigation/types";
 import { AIChatbot } from "@/components/AIChatbot";
+import { FAB } from "@/components/FAB";
+import { Card } from "@/components/Card";
+import { ProgressBar } from "@/components/ProgressBar";
 
 type Props = BottomTabScreenProps<"HomeTab">;
 
 const HomeScreen = ({ navigation }: Props) => {
   const insets = useSafeAreaInsets();
+  const [showAssistant, setShowAssistant] = useState(false);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard"],
@@ -23,6 +28,11 @@ const HomeScreen = ({ navigation }: Props) => {
 
   // Check if error is authentication-related
   const isAuthError = error?.message?.includes("401") || error?.message?.includes("Unauthorized");
+
+  // Calculate days until Zakat due date
+  const daysUntilZakat = data?.annualZakat?.dueDate
+    ? differenceInDays(new Date(data.annualZakat.dueDate), new Date())
+    : null;
 
   if (isLoading) {
     return (
@@ -138,7 +148,16 @@ const HomeScreen = ({ navigation }: Props) => {
         {/* Header */}
         <View className="px-6 py-6">
           <Text className="text-3xl font-bold text-emerald-800">Assalamu Alaikum</Text>
-          <Text className="text-stone-600 mt-1">Track your giving journey</Text>
+          <View className="flex-row items-center mt-2">
+            <Text className="text-stone-600">Track your giving journey</Text>
+            {daysUntilZakat !== null && daysUntilZakat >= 0 && (
+              <View className="ml-3 bg-emerald-100 px-3 py-1 rounded-full">
+                <Text className="text-emerald-700 text-xs font-semibold">
+                  Next Zakat: {daysUntilZakat} {daysUntilZakat === 1 ? "day" : "days"}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
 
         {/* Annual Zakat Card */}
@@ -513,7 +532,16 @@ const HomeScreen = ({ navigation }: Props) => {
           </Pressable>
         </View>
       </ScrollView>
-      <AIChatbot />
+
+      {/* FAB for quick actions */}
+      <FAB
+        onAddDonation={() => navigation.navigate("AddDonationModalScreen")}
+        onCalculateZakat={() => navigation.navigate("ZakatTab")}
+        onAskAssistant={() => setShowAssistant(true)}
+      />
+
+      {/* AI Chatbot */}
+      {showAssistant && <AIChatbot />}
     </View>
   );
 };

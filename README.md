@@ -1,18 +1,20 @@
-# Zakat & Sadaqah Tracker
+# Zakatify - Zakat & Sadaqah Tracker
 
 A beautiful, comprehensive mobile app for tracking charitable giving (Zakat and Sadaqah) built with Expo and React Native.
 
 ## Overview
 
-The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
+Zakatify helps Muslims manage their charitable giving by:
 - **Calculating Zakat obligations** based on assets and nisab thresholds
 - **Tracking donations** (both Zakat and Sadaqah)
 - **Setting and monitoring goals** for annual Zakat and monthly Sadaqah
 - **Visualizing impact** with beautiful dashboards and progress indicators
+- **Quick actions** via Floating Action Button (FAB) with speed dial menu
 
 ## Features
 
 ### ✨ Core Features
+
 - **Smart Zakat Calculator**: Calculate your annual Zakat based on:
   - Cash and bank accounts
   - Gold and silver holdings
@@ -20,6 +22,7 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
   - Crypto holdings
   - Receivables
   - Automatic nisab calculation (Gold or Silver benchmark)
+  - Asset management with AssetForm component
 
 - **Donation Tracking**: Record and manage all charitable giving
   - Categorize by type (Zakat, Sadaqah, Zakat al-Fitr, etc.)
@@ -29,27 +32,47 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
   - Delete donations with confirmation
   - Beautiful category emojis for visual organization
   - Verified Zakat badge for confirmed obligatory payments
+  - Empty state with call-to-action
 
 - **Goal Setting**: Set and track charitable giving goals
   - Annual Zakat goals with progress tracking
   - Monthly Sadaqah targets
+  - One-time and custom period goals
   - Visual progress bars and completion percentages
   - Automatic goal updates when donations are recorded
+  - GoalForm component with validation
 
 - **Beautiful Dashboard**: See your giving journey at a glance
-  - Annual Zakat status (due, paid, remaining)
-  - Monthly Sadaqah progress
+  - Personalized "Assalamu Alaikum" greeting
+  - **Next Zakat countdown** - displays days until Zakat due date
+  - Annual Zakat status (due, paid, remaining) with gradient card
+  - Monthly Sadaqah progress with visual progress bar
   - Recent donations list
-  - Total impact statistics
-  - Quick access to top 5 trusted Zakat organizations with external links:
+  - Total impact statistics with beautiful cards
+  - Quick access to 5 trusted Zakat organizations with external links:
     - Islamic Relief
     - Hidayah Foundation
     - MyTenNights
     - Zakat Foundation of America
     - Muslim Global Relief
 
+- **Floating Action Button (FAB)**: Quick access to key actions
+  - Speed dial menu with 3 actions:
+    - Add Donation
+    - Calculate Zakat
+    - Ask Assistant
+  - Smooth animations and haptic feedback
+  - Available on all main screens
+  - Beautiful labels and color-coded buttons
+
+- **Enhanced Navigation**: Better tab bar experience
+  - **Filled icons** for active tabs
+  - **Bold labels** for active tabs
+  - Thicker stroke width for visual emphasis
+  - Improved height and spacing
+
 - **AI Zakat Assistant**: Get instant answers with GPT-powered chatbot
-  - Available on every screen via floating button
+  - Available on every screen via FAB
   - 10 preset questions covering common Zakat and Sadaqah topics
   - Smart, contextual responses based on Islamic jurisprudence
   - Beautiful chat interface with conversation history
@@ -144,25 +167,33 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 /home/user/workspace/
 ├── src/
 │   ├── screens/
-│   │   ├── HomeScreen.tsx          # Dashboard with overview
-│   │   ├── DonationsScreen.tsx     # Donation history & management
-│   │   ├── AddDonationModalScreen.tsx  # Add/record donations
-│   │   ├── ZakatScreen.tsx         # Zakat calculator
-│   │   └── ProfileScreen.tsx       # User profile & settings
+│   │   ├── HomeScreen.tsx               # Dashboard with overview
+│   │   ├── DonationsScreen.tsx          # Donation history & management
+│   │   ├── AddDonationModalScreen.tsx   # Add/record donations
+│   │   ├── ZakatScreen.tsx              # Zakat calculator
+│   │   └── ProfileScreen.tsx            # User profile & settings
 │   ├── components/
-│   │   ├── AIChatbot.tsx           # AI assistant with presets
-│   │   └── WelcomeVideo.tsx        # Welcome video player
+│   │   ├── FAB.tsx                      # Floating Action Button with speed dial
+│   │   ├── Card.tsx                     # Reusable card component
+│   │   ├── Section.tsx                  # Section header component
+│   │   ├── Empty.tsx                    # Empty state component
+│   │   ├── ProgressBar.tsx              # Progress bar with gradient
+│   │   ├── AssetForm.tsx                # Add/edit asset form
+│   │   ├── GoalForm.tsx                 # Create goal form
+│   │   ├── AIChatbot.tsx                # AI assistant with presets
+│   │   └── WelcomeVideo.tsx             # Welcome video player
 │   ├── navigation/
-│   │   ├── RootNavigator.tsx       # App navigation structure
-│   │   └── types.ts                # Navigation type definitions
-│   └── lib/
-│       └── api.ts                  # API client
+│   │   ├── RootNavigator.tsx            # App navigation structure
+│   │   └── types.ts                     # Navigation type definitions
+│   ├── lib/
+│   │   └── api.ts                       # API client
+│   └── types.ts                         # Shared frontend types
 ├── backend/
 │   ├── prisma/
-│   │   └── schema.prisma           # Database schema
+│   │   └── schema.prisma                # Database schema
 │   ├── src/
-│   │   ├── index.ts                # Server entry point
-│   │   ├── routes/                 # API route handlers
+│   │   ├── index.ts                     # Server entry point
+│   │   ├── routes/                      # API route handlers
 │   │   │   ├── assets.ts
 │   │   │   ├── donations.ts
 │   │   │   ├── goals.ts
@@ -170,14 +201,58 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   │   ├── zakat.ts
 │   │   │   └── dashboard.ts
 │   │   └── lib/
-│   │       └── zakat.ts            # Zakat calculation engine
+│   │       └── zakat.ts                 # Zakat calculation engine
 ├── scripts/
-│   └── generate-welcome-video.js  # Sora-2 video generation
+│   └── generate-welcome-video.js       # Sora-2 video generation
 ├── docs/
-│   └── WELCOME_VIDEO.md           # Video generation guide
+│   └── WELCOME_VIDEO.md                # Video generation guide
 └── shared/
-    └── contracts.ts                # Shared types between frontend/backend
+    └── contracts.ts                     # Shared types between frontend/backend
 ```
+
+## New Components & Features (Latest Update)
+
+### 🎨 Reusable UI Components
+
+All new components follow the design philosophy with emerald green accents and stone/cream backgrounds:
+
+- **FAB (Floating Action Button)**: Speed dial menu with smooth animations
+  - Usage: `<FAB onAddDonation={...} onCalculateZakat={...} onAskAssistant={...} />`
+  - Features: Haptic feedback, rotating icon, color-coded actions
+
+- **Card**: Flexible card component with optional gradient
+  - Usage: `<Card gradient gradientColors={['#059669', '#10B981']}>...</Card>`
+  - Supports both solid white and gradient backgrounds
+
+- **Section**: Consistent section headers with icons
+  - Usage: `<Section title="Your Assets" icon={Calculator} action={{ label: "Add", onPress: ... }}>...</Section>`
+
+- **Empty**: Beautiful empty states with CTAs
+  - Usage: `<Empty icon={Heart} title="No donations yet" description="..." actionLabel="Add Donation" onAction={...} />`
+
+- **ProgressBar**: Animated progress with labels
+  - Usage: `<ProgressBar progress={75} target={1000} current={750} />`
+
+### 📝 Form Components
+
+- **AssetForm**: Full-featured asset creation with validation
+  - 7 asset types with visual chips
+  - Quantity and unit price inputs
+  - Zakatable toggle with explanation
+  - Real-time total value calculation
+
+- **GoalForm**: Goal creation with period selection
+  - Annual, Monthly, and One-time periods
+  - Automatic date calculation
+  - Prefill support for Zakat calculator integration
+  - Info boxes explaining each period type
+
+### 🎯 Enhanced User Experience
+
+- **Tab Navigation**: Active tabs now show filled icons, bold labels, and increased height
+- **Next Zakat Countdown**: Green pill showing days until Zakat due date on Dashboard
+- **FAB Integration**: Available on Dashboard and Donations screens for quick actions
+- **Conditional Assistant**: AI Chatbot now toggles via FAB instead of always visible
 
 ## Zakat Calculation Logic
 

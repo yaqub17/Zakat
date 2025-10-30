@@ -2,12 +2,14 @@ import React, { useState } from "react";
 import { Text, View, ScrollView, Pressable, ActivityIndicator, Alert } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus, Filter, Trash2, Edit3, Calendar } from "lucide-react-native";
+import { Plus, Filter, Trash2, Edit3, Calendar, Heart } from "lucide-react-native";
 
 import type { BottomTabScreenProps } from "@/navigation/types";
 import type { GetDonationsResponse, DonationType } from "@/shared/contracts";
 import { api } from "@/lib/api";
 import { AIChatbot } from "@/components/AIChatbot";
+import { FAB } from "@/components/FAB";
+import { Empty } from "@/components/Empty";
 
 type Props = BottomTabScreenProps<"DonationsTab">;
 
@@ -21,6 +23,7 @@ const DonationsScreen = ({ navigation, route }: Props) => {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState<DonationType | "all">("all");
+  const [showAssistant, setShowAssistant] = useState(false);
 
   // Fetch donations
   const { data: donations, isLoading } = useQuery({
@@ -229,26 +232,15 @@ const DonationsScreen = ({ navigation, route }: Props) => {
         )}
       </ScrollView>
 
-      {/* Floating Add Button */}
-      {donations && donations.length > 0 && (
-        <View className="absolute bottom-28 right-6">
-          <Pressable
-            onPress={() => navigation.navigate("AddDonationModalScreen")}
-            className="bg-emerald-600 w-14 h-14 rounded-full items-center justify-center active:opacity-80"
-            style={{
-              shadowColor: "#059669",
-              shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.3,
-              shadowRadius: 8,
-              elevation: 8,
-            }}
-          >
-            <Plus size={28} color="#fff" strokeWidth={2.5} />
-          </Pressable>
-        </View>
-      )}
+      {/* FAB for quick actions */}
+      <FAB
+        onAddDonation={() => navigation.navigate("AddDonationModalScreen")}
+        onCalculateZakat={() => navigation.navigate("ZakatTab")}
+        onAskAssistant={() => setShowAssistant(true)}
+      />
 
-      <AIChatbot />
+      {/* AI Chatbot */}
+      {showAssistant && <AIChatbot />}
     </View>
   );
 };
