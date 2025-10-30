@@ -49,6 +49,13 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
   - Beautiful chat interface with conversation history
   - Reminders to consult local scholars for specific rulings
 
+- **Welcome Video**: Professional AI-generated introduction
+  - Cinematic 12-second Sora-2 generated video
+  - Warm, faith-inspired presentation
+  - Explains core app features
+  - Automatic playback for first-time users
+  - Emerald green branding throughout
+
 ## Tech Stack
 
 ### Frontend
@@ -137,7 +144,8 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   ├── ZakatScreen.tsx         # Zakat calculator
 │   │   └── ProfileScreen.tsx       # User profile & settings
 │   ├── components/
-│   │   └── AIChatbot.tsx           # AI assistant with presets
+│   │   ├── AIChatbot.tsx           # AI assistant with presets
+│   │   └── WelcomeVideo.tsx        # Welcome video player
 │   ├── navigation/
 │   │   ├── RootNavigator.tsx       # App navigation structure
 │   │   └── types.ts                # Navigation type definitions
@@ -157,6 +165,10 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   │   └── dashboard.ts
 │   │   └── lib/
 │   │       └── zakat.ts            # Zakat calculation engine
+├── scripts/
+│   └── generate-welcome-video.js  # Sora-2 video generation
+├── docs/
+│   └── WELCOME_VIDEO.md           # Video generation guide
 └── shared/
     └── contracts.ts                # Shared types between frontend/backend
 ```
