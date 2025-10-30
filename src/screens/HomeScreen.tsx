@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator } from "lucide-react-native";
+import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator, Target, Building2, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { differenceInDays } from "date-fns";
 
@@ -215,7 +215,12 @@ const HomeScreen = ({ navigation }: Props) => {
         ) : (
           <View className="mx-6 mb-4">
             <View className="bg-white rounded-2xl p-6 border border-stone-200">
-              <Text className="text-stone-800 font-semibold mb-2">Set Your Zakat Goal</Text>
+              <View className="flex-row items-center mb-2">
+                <View className="bg-emerald-100 rounded-lg p-2 mr-3">
+                  <Target size={20} color="#059669" />
+                </View>
+                <Text className="text-stone-800 font-semibold flex-1">Set Your Zakat Goal</Text>
+              </View>
               <Text className="text-stone-600 text-sm mb-4">
                 Calculate your annual Zakat obligation and track your progress.
               </Text>
@@ -270,26 +275,72 @@ const HomeScreen = ({ navigation }: Props) => {
 
         {/* Impact Stats */}
         <View className="mx-6 mb-4">
-          <Text className="text-stone-800 font-bold text-lg mb-3">Your Impact</Text>
+          <View className="flex-row items-center mb-3">
+            <View className="bg-emerald-100 rounded-lg p-2 mr-2">
+              <TrendingUp size={18} color="#059669" />
+            </View>
+            <Text className="text-stone-800 font-bold text-lg">Your Impact</Text>
+          </View>
           <View className="flex-row gap-3">
             <View className="flex-1 bg-emerald-50 rounded-xl p-4 border border-emerald-100">
-              <TrendingUp size={20} color="#059669" />
-              <Text className="text-emerald-900 text-2xl font-bold mt-2">
+              <View className="flex-row items-center justify-between mb-2">
+                <TrendingUp size={20} color="#059669" />
+                <ArrowUpRight size={16} color="#059669" />
+              </View>
+              <Text className="text-emerald-900 text-2xl font-bold">
                 {formatCurrency(data?.totalImpact.totalDonated || 0)}
               </Text>
-              <Text className="text-emerald-700 text-xs mt-1">Total Given</Text>
+              <Text className="text-emerald-700 text-xs mt-1 mb-2">Total Given</Text>
+              {data?.annualZakat && (
+                <View className="mt-2 pt-2 border-t border-emerald-200">
+                  <Text className="text-emerald-600 text-xs">
+                    {formatCurrency(data.annualZakat.paid)} of {formatCurrency(data.annualZakat.due)} annual goal
+                  </Text>
+                  <View className="bg-emerald-200 h-1.5 rounded-full overflow-hidden mt-1">
+                    <View
+                      className="bg-emerald-600 h-full rounded-full"
+                      style={{
+                        width: `${Math.min((data.annualZakat.paid / data.annualZakat.due) * 100, 100)}%`,
+                      }}
+                    />
+                  </View>
+                </View>
+              )}
             </View>
             <View className="flex-1 bg-amber-50 rounded-xl p-4 border border-amber-100">
-              <Heart size={20} color="#F59E0B" />
-              <Text className="text-amber-900 text-2xl font-bold mt-2">{data?.totalImpact.donationCount || 0}</Text>
-              <Text className="text-amber-700 text-xs mt-1">Donations</Text>
+              <View className="flex-row items-center justify-between mb-2">
+                <Heart size={20} color="#F59E0B" />
+                <CheckCircle2 size={16} color="#F59E0B" />
+              </View>
+              <Text className="text-amber-900 text-2xl font-bold">{data?.totalImpact.donationCount || 0}</Text>
+              <Text className="text-amber-700 text-xs mt-1 mb-2">Donations</Text>
+              {data?.monthlySadaqah && (
+                <View className="mt-2 pt-2 border-t border-amber-200">
+                  <Text className="text-amber-600 text-xs">
+                    {formatCurrency(data.monthlySadaqah.current)} of {formatCurrency(data.monthlySadaqah.target)} monthly
+                  </Text>
+                  <View className="bg-amber-200 h-1.5 rounded-full overflow-hidden mt-1">
+                    <View
+                      className="bg-amber-600 h-full rounded-full"
+                      style={{
+                        width: `${Math.min(data.monthlySadaqah.percentage, 100)}%`,
+                      }}
+                    />
+                  </View>
+                </View>
+              )}
             </View>
           </View>
         </View>
 
         {/* Zakat Organizations */}
         <View className="mx-6 mb-4">
-          <Text className="text-stone-800 font-bold text-lg mb-3">Trusted Zakat Organizations</Text>
+          <View className="flex-row items-center mb-3">
+            <View className="bg-blue-100 rounded-lg p-2 mr-2">
+              <Building2 size={18} color="#0EA5E9" />
+            </View>
+            <Text className="text-stone-800 font-bold text-lg">Trusted Zakat Organizations</Text>
+          </View>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -312,21 +363,26 @@ const HomeScreen = ({ navigation }: Props) => {
                 elevation: 3,
               }}
             >
-              <LinearGradient
-                colors={['#059669', '#047857']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{
-                  width: 56,
-                  height: 56,
-                  borderRadius: 16,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: 12,
-                }}
-              >
-                <Text className="text-white font-bold text-xl">IR</Text>
-              </LinearGradient>
+              <View className="relative">
+                <LinearGradient
+                  colors={['#059669', '#047857']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: 16,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 12,
+                  }}
+                >
+                  <Text className="text-white font-bold text-xl">IR</Text>
+                </LinearGradient>
+                <View className="absolute -top-1 -right-1 bg-emerald-500 rounded-full p-1">
+                  <ShieldCheck size={14} color="#fff" strokeWidth={2.5} />
+                </View>
+              </View>
               <Text className="text-stone-800 font-semibold text-sm mb-1">Islamic Relief</Text>
               <Text className="text-stone-500 text-xs mb-2">Global charity</Text>
               <View className="flex-row items-center">
