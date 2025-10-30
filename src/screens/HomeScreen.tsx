@@ -1,13 +1,14 @@
 import React, { useState } from "react";
-import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal, Image } from "react-native";
-import { useQuery } from "@tanstack/react-query";
+import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal, Image, Alert, TextInput } from "react-native";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator, Target, Building2, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react-native";
+import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator, Target, Building2, ArrowUpRight, CheckCircle2, ShieldCheck, Edit2, Trash2, X, Save, Repeat } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { differenceInDays } from "date-fns";
+import * as Haptics from "expo-haptics";
 
 import { api } from "@/lib/api";
-import type { GetDashboardResponse } from "@/shared/contracts";
+import type { GetDashboardResponse, UpdateGoalRequest } from "@/shared/contracts";
 import type { BottomTabScreenProps } from "@/navigation/types";
 import { AIChatbot } from "@/components/AIChatbot";
 import { FAB } from "@/components/FAB";
@@ -19,13 +20,94 @@ type Props = BottomTabScreenProps<"HomeTab">;
 
 const HomeScreen = ({ navigation }: Props) => {
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
   const [showAssistant, setShowAssistant] = useState(false);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
+  const [editAmount, setEditAmount] = useState("");
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.get<GetDashboardResponse>("/api/dashboard"),
     retry: false, // Don't retry on auth errors
   });
+
+  // Fetch goals to get IDs
+  const { data: goals } = useQuery<any[]>({
+    queryKey: ["goals"],
+    queryFn: () => api.get("/api/goals"),
+    retry: false,
+  });
+
+  // Update goal mutation
+  const updateGoalMutation = useMutation({
+    mutationFn: ({ goalId, updates }: { goalId: string; updates: UpdateGoalRequest }) =>
+      api.patch(`/api/goals/${goalId}`, updates),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setEditingGoalId(null);
+      setEditAmount("");
+    },
+    onError: (error: any) => {
+      Alert.alert("Error", error.message || "Failed to update goal");
+    },
+  });
+
+  // Delete goal mutation
+  const deleteGoalMutation = useMutation({
+    mutationFn: (goalId: string) => api.delete(`/api/goals/${goalId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    },
+    onError: (error: any) => {
+      Alert.alert("Error", error.message || "Failed to delete goal");
+    },
+  });
+
+  const handleEditGoal = (goalId: string, currentAmount: number) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setEditingGoalId(goalId);
+    setEditAmount(currentAmount.toString());
+  };
+
+  const handleSaveGoal = (goalId: string) => {
+    const newAmount = parseFloat(editAmount);
+    if (isNaN(newAmount) || newAmount <= 0) {
+      Alert.alert("Invalid Amount", "Please enter a valid amount");
+      return;
+    }
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    updateGoalMutation.mutate({
+      goalId,
+      updates: { targetAmt: newAmount },
+    });
+  };
+
+  const handleDeleteGoal = (goalId: string, goalName: string) => {
+    Alert.alert(
+      "Delete Goal",
+      `Are you sure you want to delete "${goalName}"?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            deleteGoalMutation.mutate(goalId);
+          },
+        },
+      ]
+    );
+  };
+
+  // Get goal IDs
+  const zakatGoalId = goals?.find((g: any) => g.type === "zakat" && g.period === "annual")?.id;
+  const sadaqahGoalId = goals?.find((g: any) => g.type === "sadaqah" && g.period === "monthly")?.id;
 
   // Check if error is authentication-related
   const isAuthError = error?.message?.includes("401") || error?.message?.includes("Unauthorized");
@@ -194,13 +276,72 @@ const HomeScreen = ({ navigation }: Props) => {
             >
               <View className="flex-row items-center justify-between mb-4">
                 <Text className="text-white/80 text-sm font-medium">ANNUAL ZAKAT</Text>
-                <Calendar size={20} color="#fff" opacity={0.8} />
+                <View className="flex-row items-center gap-2">
+                  {zakatGoalId && data.annualZakat && (
+                    <>
+                      <Pressable
+                        onPress={() => handleEditGoal(zakatGoalId, data.annualZakat!.due)}
+                        className="p-1.5 bg-white/20 rounded-lg active:opacity-70"
+                      >
+                        <Edit2 size={16} color="#fff" />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => handleDeleteGoal(zakatGoalId, "Annual Zakat Goal")}
+                        className="p-1.5 bg-white/20 rounded-lg active:opacity-70"
+                      >
+                        <Trash2 size={16} color="#fff" />
+                      </Pressable>
+                    </>
+                  )}
+                </View>
               </View>
 
-              <Text className="text-white text-4xl font-bold mb-1">
-                {formatCurrency(data.annualZakat.remaining)}
-              </Text>
-              <Text className="text-white/70 text-sm mb-4">remaining to pay</Text>
+              {editingGoalId === zakatGoalId ? (
+                <View className="mb-4">
+                  <Text className="text-white/70 text-sm mb-2">Edit Goal Amount</Text>
+                  <View className="flex-row items-center gap-2">
+                    <View className="flex-1 flex-row items-center bg-white/20 rounded-xl px-4 py-3">
+                      <Text className="text-white text-lg mr-2">$</Text>
+                      <TextInput
+                        value={editAmount}
+                        onChangeText={setEditAmount}
+                        keyboardType="decimal-pad"
+                        className="flex-1 text-white text-lg"
+                        placeholderTextColor="rgba(255,255,255,0.5)"
+                        placeholder="0.00"
+                        cursorColor="#fff"
+                      />
+                    </View>
+                    <Pressable
+                      onPress={() => handleSaveGoal(zakatGoalId)}
+                      disabled={updateGoalMutation.isPending}
+                      className="bg-white/30 p-3 rounded-xl active:opacity-70"
+                    >
+                      {updateGoalMutation.isPending ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <Save size={20} color="#fff" />
+                      )}
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        setEditingGoalId(null);
+                        setEditAmount("");
+                      }}
+                      className="bg-white/20 p-3 rounded-xl active:opacity-70"
+                    >
+                      <X size={20} color="#fff" />
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <>
+                  <Text className="text-white text-4xl font-bold mb-1">
+                    {formatCurrency(data.annualZakat.remaining)}
+                  </Text>
+                  <Text className="text-white/70 text-sm mb-4">remaining to pay</Text>
+                </>
+              )}
 
               <View className="bg-white/20 h-2 rounded-full overflow-hidden mb-3">
                 <View
@@ -260,15 +401,74 @@ const HomeScreen = ({ navigation }: Props) => {
             >
               <View className="flex-row items-center justify-between mb-3">
                 <Text className="text-stone-800 font-semibold text-base">Monthly Sadaqah</Text>
-                <Heart size={20} color="#F59E0B" />
+                <View className="flex-row items-center gap-2">
+                  {sadaqahGoalId && data.monthlySadaqah && (
+                    <>
+                      <Pressable
+                        onPress={() => handleEditGoal(sadaqahGoalId, data.monthlySadaqah!.target)}
+                        className="p-1.5 bg-stone-100 rounded-lg active:opacity-70"
+                      >
+                        <Edit2 size={14} color="#78716C" />
+                      </Pressable>
+                      <Pressable
+                        onPress={() => handleDeleteGoal(sadaqahGoalId, "Monthly Sadaqah Goal")}
+                        className="p-1.5 bg-stone-100 rounded-lg active:opacity-70"
+                      >
+                        <Trash2 size={14} color="#DC2626" />
+                      </Pressable>
+                    </>
+                  )}
+                </View>
               </View>
 
-              <View className="flex-row items-end mb-3">
-                <Text className="text-stone-900 text-3xl font-bold">{formatCurrency(data.monthlySadaqah.current)}</Text>
-                <Text className="text-stone-500 text-sm mb-1 ml-2">
-                  / {formatCurrency(data.monthlySadaqah.target)}
-                </Text>
-              </View>
+              {editingGoalId === sadaqahGoalId ? (
+                <View className="mb-3">
+                  <Text className="text-stone-600 text-sm mb-2">Edit Monthly Target</Text>
+                  <View className="flex-row items-center gap-2">
+                    <View className="flex-1 flex-row items-center bg-stone-100 rounded-xl px-4 py-3">
+                      <Text className="text-stone-600 text-base mr-2">$</Text>
+                      <TextInput
+                        value={editAmount}
+                        onChangeText={setEditAmount}
+                        keyboardType="decimal-pad"
+                        className="flex-1 text-stone-800 text-base"
+                        placeholderTextColor="#A8A29E"
+                        placeholder="0.00"
+                        cursorColor="#059669"
+                      />
+                    </View>
+                    <Pressable
+                      onPress={() => handleSaveGoal(sadaqahGoalId)}
+                      disabled={updateGoalMutation.isPending}
+                      className="bg-emerald-600 p-3 rounded-xl active:opacity-70"
+                    >
+                      {updateGoalMutation.isPending ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <Save size={18} color="#fff" />
+                      )}
+                    </Pressable>
+                    <Pressable
+                      onPress={() => {
+                        setEditingGoalId(null);
+                        setEditAmount("");
+                      }}
+                      className="bg-stone-200 p-3 rounded-xl active:opacity-70"
+                    >
+                      <X size={18} color="#78716C" />
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <>
+                  <View className="flex-row items-end mb-3">
+                    <Text className="text-stone-900 text-3xl font-bold">{formatCurrency(data.monthlySadaqah.current)}</Text>
+                    <Text className="text-stone-500 text-sm mb-1 ml-2">
+                      / {formatCurrency(data.monthlySadaqah.target)}
+                    </Text>
+                  </View>
+                </>
+              )}
 
               <View className="bg-stone-100 h-3 rounded-full overflow-hidden">
                 <View
@@ -283,6 +483,34 @@ const HomeScreen = ({ navigation }: Props) => {
             </View>
           </View>
         ) : null}
+
+        {/* Regular Donations Goal Card (smaller) */}
+        <View className="mx-6 mb-4">
+          <View className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-4 border border-purple-200">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-1">
+                <View className="flex-row items-center mb-2">
+                  <View className="bg-purple-100 p-2 rounded-lg mr-2">
+                    <Repeat size={16} color="#9333EA" />
+                  </View>
+                  <Text className="text-stone-800 font-semibold text-sm">Regular Donations</Text>
+                </View>
+                <Text className="text-stone-600 text-xs">
+                  Build a consistent giving habit with recurring donations
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => Alert.alert(
+                  "Coming Soon",
+                  "Regular donations goal tracking will be available in a future update. Set up automatic recurring donations to maintain consistent charitable giving."
+                )}
+                className="bg-purple-600 px-4 py-2 rounded-lg active:opacity-80"
+              >
+                <Text className="text-white text-xs font-semibold">Set Up</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
 
         {/* Impact Stats */}
         <View className="mx-6 mb-4">

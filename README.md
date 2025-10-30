@@ -56,6 +56,9 @@ Zakatify helps Muslims manage their charitable giving by:
   - Visual progress bars and completion percentages
   - Automatic goal updates when donations are recorded
   - GoalForm component with validation
+  - **NEW: Edit Goal Functionality** - Inline editing of goal amounts directly from Dashboard cards with save/cancel actions
+  - **NEW: Delete Goal Functionality** - Remove goals with confirmation dialog
+  - **NEW: Regular Donations Goal Card** - Smaller purple-themed card promoting recurring donation habits (coming soon feature)
 
 - **Beautiful Dashboard**: See your giving journey at a glance
   - Personalized "Assalamu Alaikum" greeting
