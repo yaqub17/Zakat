@@ -515,7 +515,7 @@ const HomeScreen = ({ navigation }: Props) => {
             <Pressable
               onPress={() => {
                 import('expo-linking').then((Linking) => {
-                  Linking.openURL('https://www.mgrelief.org/');
+                  Linking.openURL('https://www.muslimglobalrelief.org/');
                 });
               }}
               className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"

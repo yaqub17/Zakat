@@ -64,7 +64,7 @@ Zakatify helps Muslims manage their charitable giving by:
     - Hidayah Foundation
     - MyTenNights
     - Zakat Foundation of America
-    - Muslim Global Relief
+    - Muslim Global Relief (https://www.muslimglobalrelief.org/)
 
 - **Floating Action Button (FAB)**: Quick access to key actions
   - Speed dial menu with 3 actions:
