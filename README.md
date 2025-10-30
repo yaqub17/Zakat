@@ -62,7 +62,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - Quick access to 5 trusted Zakat organizations with external links:
     - Islamic Relief
     - Hidayah Foundation
-    - MyTenNights
+    - MyTenNights (https://www.mytennights.com/)
     - Zakat Foundation of America
     - Muslim Global Relief (https://www.muslimglobalrelief.org/)
 

@@ -437,7 +437,7 @@ const HomeScreen = ({ navigation }: Props) => {
             <Pressable
               onPress={() => {
                 import('expo-linking').then((Linking) => {
-                  Linking.openURL('https://mytennights.org/');
+                  Linking.openURL('https://www.mytennights.com/?fbclid=PAZnRzaANwfAhleHRuA2FlbQIxMQABp8rS2jwlz_kjrQI09WtsRN_UhNL1esHiiphu5dldmvJyT8KOLuzYX2ZuZvqa_aem_4c4fkgAxu4A_Q_K3tIeTSA');
                 });
               }}
               className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"
