@@ -13,6 +13,7 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<BottomTabParamList> | undefined;
   LoginModalScreen: undefined;
   AddDonationModalScreen: undefined;
+  OnboardingScreen: undefined;
 };
 
 export type BottomTabParamList = {

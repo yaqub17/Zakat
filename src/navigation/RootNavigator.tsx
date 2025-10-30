@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { Home, Heart, Calculator, User } from "lucide-react-native";
+import { useEffect, useState } from "react";
 
 import type { BottomTabParamList, RootStackParamList } from "@/navigation/types";
 import HomeScreen from "@/screens/HomeScreen";
@@ -12,6 +13,7 @@ import ZakatScreen from "@/screens/ZakatScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
 import LoginModalScreen from "@/screens/LoginModalScreen";
 import AddDonationModalScreen from "@/screens/AddDonationModalScreen";
+import OnboardingScreen, { checkOnboardingStatus } from "@/screens/OnboardingScreen";
 
 /**
  * RootStackNavigator
@@ -19,11 +21,32 @@ import AddDonationModalScreen from "@/screens/AddDonationModalScreen";
  */
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
+  const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
+
+  useEffect(() => {
+    // Check onboarding status on mount
+    const checkStatus = async () => {
+      const hasCompletedOnboarding = await checkOnboardingStatus();
+      setInitialRoute(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
+    };
+    checkStatus();
+  }, []);
+
+  // Wait for initial route to be determined
+  if (!initialRoute) {
+    return null;
+  }
+
   return (
-    <RootStack.Navigator>
+    <RootStack.Navigator initialRouteName={initialRoute}>
       <RootStack.Screen
         name="Tabs"
         component={BottomTabNavigator}
+        options={{ headerShown: false }}
+      />
+      <RootStack.Screen
+        name="OnboardingScreen"
+        component={OnboardingScreen}
         options={{ headerShown: false }}
       />
       <RootStack.Screen
