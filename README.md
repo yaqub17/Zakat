@@ -110,6 +110,16 @@ Zakatify helps Muslims manage their charitable giving by:
   - Automatic playback for first-time users
   - Emerald green branding throughout
 
+- **Profile & Settings**: Comprehensive preference management
+  - **Annual Zakat Reminder Toggle** - Enable/disable Zakat due date notifications
+  - **Calendar Type Selection** - Choose between Hijri (Islamic lunar) or Gregorian calendar for reminders
+  - **Privacy Mode** - Toggle between public impact stats or private donation amounts
+  - **Data Export (CSV)** - Export all donation history as CSV for tax records or personal use
+  - **Data Export (PDF)** - PDF export coming soon for formatted reports
+  - **Multiple Family Profiles** - Manage household members' charitable giving (coming soon)
+  - **Quick Access** - View current settings status at a glance from Profile tab
+  - **Beautiful UI** - Clean settings interface with icons, badges, and helpful info boxes
+
 ## Tech Stack
 
 ### Frontend
@@ -133,10 +143,11 @@ Zakatify helps Muslims manage their charitable giving by:
 
 ### Database Schema
 - **User**: Core user authentication
-- **UserSettings**: Currency, timezone, Hijri preferences, nisab settings
+- **UserSettings**: Currency, timezone, Hijri preferences, nisab settings, **Zakat reminders, privacy mode**
 - **Asset**: Zakatable assets (cash, gold, silver, investments, etc.)
 - **Donation**: Charitable giving records
 - **Goal**: Annual and monthly giving goals
+- **Profile**: User profiles with family member support (coming soon)
 
 ### API Endpoints
 - `GET /api/dashboard` - Dashboard summary
@@ -147,11 +158,12 @@ Zakatify helps Muslims manage their charitable giving by:
 - `POST /api/zakat/calculate` - Zakat calculation engine
 
 ### Navigation
-4 main tabs:
+5 main screens:
 1. **Dashboard** (Home) - Overview and quick actions
 2. **Donations** - Full donation history and management
 3. **Zakat** - Calculator and asset management
-4. **Profile** - Settings and account management
+4. **Profile** - Quick access to settings and preferences
+5. **Settings** - Comprehensive preference management (reminders, privacy, export)
 
 ## Design Philosophy
 
@@ -196,7 +208,8 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   ├── DonationsScreen.tsx          # Donation history & management
 │   │   ├── AddDonationModalScreen.tsx   # Add/record donations
 │   │   ├── ZakatScreen.tsx              # Zakat calculator
-│   │   └── ProfileScreen.tsx            # User profile & settings
+│   │   ├── ProfileScreen.tsx            # User profile & quick settings access
+│   │   └── SettingsScreen.tsx           # Comprehensive settings & preferences
 │   │   ├── components/
 │   │   │   ├── FAB.tsx                      # Floating Action Button with speed dial
 │   │   │   ├── Card.tsx                     # Reusable card component
@@ -362,8 +375,10 @@ Potential features for v2:
 - [ ] Receipt photo upload and storage
 - [ ] Receipt scanning and OCR
 - [⏳] Multi-currency support (UI in place, conversion logic pending)
-- [ ] Family/household tracking
-- [ ] Export reports (PDF/CSV)
+- [⏳] Family/household tracking (database ready, UI coming soon)
+- [✅] Export reports (CSV implemented, PDF coming soon)
+- [✅] Zakat reminder toggles (Hijri/Gregorian calendar selection)
+- [✅] Privacy mode for donation amounts
 - [ ] Push notifications for reminders
 - [ ] Social features (anonymous leaderboards)
 - [ ] Integration with banking APIs

@@ -14,6 +14,7 @@ export type RootStackParamList = {
   LoginModalScreen: undefined;
   AddDonationModalScreen: undefined;
   OnboardingScreen: undefined;
+  SettingsScreen: undefined;
 };
 
 export type BottomTabParamList = {

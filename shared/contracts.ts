@@ -80,6 +80,9 @@ export const getSettingsResponseSchema = z.object({
   nisabBenchmark: nisabBenchmarkSchema,
   nisabGoldPrice: z.number(),
   nisabSilverPrice: z.number(),
+  zakatReminderEnabled: z.boolean(),
+  zakatReminderCalendar: z.enum(["Hijri", "Gregorian"]),
+  privacyMode: z.enum(["public", "private"]),
 });
 export type GetSettingsResponse = z.infer<typeof getSettingsResponseSchema>;
 
@@ -92,6 +95,9 @@ export const updateSettingsRequestSchema = z.object({
   nisabBenchmark: nisabBenchmarkSchema.optional(),
   nisabGoldPrice: z.number().optional(),
   nisabSilverPrice: z.number().optional(),
+  zakatReminderEnabled: z.boolean().optional(),
+  zakatReminderCalendar: z.enum(["Hijri", "Gregorian"]).optional(),
+  privacyMode: z.enum(["public", "private"]).optional(),
 });
 export type UpdateSettingsRequest = z.infer<typeof updateSettingsRequestSchema>;
 

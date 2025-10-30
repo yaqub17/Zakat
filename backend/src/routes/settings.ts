@@ -37,6 +37,9 @@ export const settingsRouter = new Hono<AppType>()
           nisabBenchmark: "Gold",
           nisabGoldPrice: 75, // Default approximate price per gram
           nisabSilverPrice: 0.9, // Default approximate price per gram
+          zakatReminderEnabled: true,
+          zakatReminderCalendar: "Hijri",
+          privacyMode: "public",
         },
       });
     }
@@ -77,6 +80,9 @@ export const settingsRouter = new Hono<AppType>()
           nisabBenchmark: "Gold",
           nisabGoldPrice: 75,
           nisabSilverPrice: 0.9,
+          zakatReminderEnabled: true,
+          zakatReminderCalendar: "Hijri",
+          privacyMode: "public",
         },
       });
     }

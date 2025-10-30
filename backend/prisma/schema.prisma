@@ -77,27 +77,39 @@ model Verification {
 }
 
 model Profile {
-  id     Int    @id @default(autoincrement())
-  handle String @unique
-  user   User   @relation(fields: [userId], references: [id])
-  userId String @unique
+  id           Int      @id @default(autoincrement())
+  handle       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  userId       String   @unique
+  // Family member profiles - NEW
+  name         String // Display name (e.g., "Dad", "Mom", "Son")
+  isActive     Boolean  @default(true) // Currently selected profile
+  relationship String? // e.g., "self", "spouse", "child", "parent"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("profile")
 }
 
 // Zakat & Sadaqah Tracker Models
 
 model UserSettings {
-  id                  String   @id @default(cuid())
-  userId              String   @unique
-  currency            String   @default("USD")
-  timezone            String   @default("America/New_York")
-  usesHijri           Boolean  @default(true)
-  zakatAnnivDate      DateTime // User's zakat due date (stored as ISO DateTime)
-  nisabBenchmark      String   @default("Gold") // "Gold" or "Silver"
-  nisabGoldPrice      Float    @default(0) // Cached price per gram at calculation time
-  nisabSilverPrice    Float    @default(0) // Cached price per gram at calculation time
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                     String   @id @default(cuid())
+  userId                 String   @unique
+  currency               String   @default("USD")
+  timezone               String   @default("America/New_York")
+  usesHijri              Boolean  @default(true)
+  zakatAnnivDate         DateTime // User's zakat due date (stored as ISO DateTime)
+  nisabBenchmark         String   @default("Gold") // "Gold" or "Silver"
+  nisabGoldPrice         Float    @default(0) // Cached price per gram at calculation time
+  nisabSilverPrice       Float    @default(0) // Cached price per gram at calculation time
+  // New settings for Profile/Settings feature
+  zakatReminderEnabled   Boolean  @default(true) // Annual Zakat reminder toggle
+  zakatReminderCalendar  String   @default("Hijri") // "Hijri" or "Gregorian"
+  privacyMode            String   @default("public") // "public" or "private"
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_settings")
 }
