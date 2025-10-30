@@ -49,6 +49,7 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
 - **TanStack Query** for data fetching and caching
 - **Lucide React Native** for icons
 - **Expo Linear Gradient** for beautiful card designs
+- **Visible text cursors** with emerald color (#059669) for better user experience
 
 ### Backend
 - **Bun** runtime

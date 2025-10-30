@@ -333,6 +333,7 @@ const ZakatScreen = ({ navigation }: Props) => {
                 placeholder="e.g., Savings Account, Gold Jewelry"
                 className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
                 placeholderTextColor="#A8A29E"
+                cursorColor="#059669"
               />
 
               {/* Quantity */}
@@ -350,6 +351,7 @@ const ZakatScreen = ({ navigation }: Props) => {
                 keyboardType="decimal-pad"
                 className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
                 placeholderTextColor="#A8A29E"
+                cursorColor="#059669"
               />
 
               {/* Unit Price (for gold/silver) */}
@@ -365,6 +367,7 @@ const ZakatScreen = ({ navigation }: Props) => {
                     keyboardType="decimal-pad"
                     className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
                     placeholderTextColor="#A8A29E"
+                    cursorColor="#059669"
                   />
                 </>
               )}
@@ -410,6 +413,7 @@ const ZakatScreen = ({ navigation }: Props) => {
                   keyboardType="decimal-pad"
                   className="flex-1 text-stone-800 text-lg"
                   placeholderTextColor="#A8A29E"
+                  cursorColor="#059669"
                 />
               </View>
             </View>
