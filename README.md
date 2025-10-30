@@ -207,7 +207,7 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   │   ├── GoalForm.tsx                 # Create goal form
 │   │   │   ├── DebtForm.tsx                 # Add immediate debts form
 │   │   │   ├── ZakatBreakdownChart.tsx      # Ring chart for asset breakdown
-│   │   │   ├── HadithBanner.tsx             # Rotating hadith quotes
+│   │   │   ├── HadithBanner.tsx             # Enhanced rotating hadith quotes with animations
 │   │   │   ├── Accordion.tsx                # Collapsible info sections
 │   │   │   ├── AIChatbot.tsx                # AI assistant (controlled by FAB)
 │   │   │   └── WelcomeVideo.tsx             # Welcome video player
@@ -314,7 +314,13 @@ All new components follow the design philosophy with emerald green accents and s
 - **Conditional Assistant**: AI Chatbot now toggles via FAB instead of always visible
 - **Collapsible Info**: "How Zakat is Calculated" now uses accordion (saves space)
 - **Improved Typography**: Better hierarchy with semibold labels and clear spacing
-- **Hadith Motivation**: Rotating authentic hadiths on Dashboard for spiritual inspiration
+- **Hadith Motivation**: Beautiful rotating authentic hadiths on Dashboard for spiritual inspiration
+  - **Enhanced Design** - Rounded borders (20px), gradient background (emerald tones), elegant shadows
+  - **Fade Animation** - Smooth 300ms fade transitions between hadiths every 10 seconds
+  - **Visual Elements** - White elevated icon container, decorative sparkle accent, source badge
+  - **Progress Indicators** - 6 dot indicators showing current hadith in rotation
+  - **Larger Text** - Increased font size for better readability
+  - **Better Spacing** - More padding and breathing room for elegant appearance
 
 **Zakat Calculator Enhancements:**
 - **NEW: Asset Breakdown Visualization**: Ring chart showing zakatable asset distribution
