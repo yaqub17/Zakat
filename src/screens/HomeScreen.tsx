@@ -605,7 +605,7 @@ const HomeScreen = ({ navigation }: Props) => {
       />
 
       {/* AI Chatbot */}
-      {showAssistant && <AIChatbot />}
+      {showAssistant && <AIChatbot onClose={() => setShowAssistant(false)} />}
     </View>
   );
 };

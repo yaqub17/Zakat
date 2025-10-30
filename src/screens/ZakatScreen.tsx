@@ -787,7 +787,7 @@ const ZakatScreen = ({ navigation }: Props) => {
       />
 
       {/* AI Chatbot */}
-      {showAssistant && <AIChatbot />}
+      {showAssistant && <AIChatbot onClose={() => setShowAssistant(false)} />}
 
       {/* Debt Form Modal */}
       <Modal

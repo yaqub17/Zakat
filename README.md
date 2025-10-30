@@ -68,12 +68,13 @@ Zakatify helps Muslims manage their charitable giving by:
 
 - **Floating Action Button (FAB)**: Quick access to key actions
   - Speed dial menu with 3 actions:
-    - Add Donation
-    - Calculate Zakat
-    - Ask Assistant
+    - Add Donation (emerald green)
+    - Calculate Zakat (blue)
+    - Ask Assistant (purple - launches AI Chatbot)
   - Smooth animations and haptic feedback
-  - Available on all main screens
+  - Available on all main screens (Home, Donations, Zakat)
   - Beautiful labels and color-coded buttons
+  - Controls AI Chatbot visibility through parent component state
 
 - **Enhanced Navigation**: Better tab bar experience
   - **Filled icons** for active tabs
@@ -82,20 +83,21 @@ Zakatify helps Muslims manage their charitable giving by:
   - Improved height and spacing
 
 - **AI Zakat Assistant**: Get instant answers with GPT-powered chatbot
-  - Available on every screen via FAB
+  - Available on every screen via FAB (Floating Action Button)
   - 10 preset questions covering common Zakat and Sadaqah topics
   - Smart, contextual responses based on Islamic jurisprudence
   - Beautiful chat interface with conversation history
   - Reminders to consult local scholars for specific rulings
-  - **NEW: Conversational Memory** - AI remembers context from previous questions in the same session
-  - **NEW: Scholarly Citations** - Automatic parsing and display of Islamic sources (Quran, Hadith, scholars)
-  - **NEW: Visual Source Badges** - Color-coded citation badges (Emerald for Quran, Blue for Hadith, Amber for scholars)
-  - **NEW: Step-by-Step Examples** - AI provides concrete numerical examples for calculations
-  - **NEW: Enhanced System Prompt** - Instructs AI to cite sources, provide examples, and maintain context
-  - **NEW: Citation Parser** - Automatically extracts references from AI responses
-  - **NEW: Example Indicators** - Badge shows when response includes practical examples
-  - **NEW: Haptic Feedback** - Success/error haptics on message send
-  - **NEW: Increased Token Limit** - 600 tokens (up from 500) for more detailed answers
+  - **Conversational Memory** - AI remembers context from previous questions in the same session
+  - **Scholarly Citations** - Automatic parsing and display of Islamic sources (Quran, Hadith, scholars)
+  - **Visual Source Badges** - Color-coded citation badges (Emerald for Quran, Blue for Hadith, Amber for scholars)
+  - **Step-by-Step Examples** - AI provides concrete numerical examples for calculations
+  - **Enhanced System Prompt** - Instructs AI to cite sources, provide examples, and maintain context
+  - **Citation Parser** - Automatically extracts references from AI responses
+  - **Example Indicators** - Badge shows when response includes practical examples
+  - **Haptic Feedback** - Success/error haptics on message send
+  - **Increased Token Limit** - 600 tokens for detailed answers
+  - **FIXED: FAB Integration** - Removed internal floating button, now controlled by parent screens via FAB
 
 - **Welcome Video**: Professional AI-generated introduction
   - Cinematic 12-second Sora-2 generated video
@@ -203,7 +205,7 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   │   ├── ZakatBreakdownChart.tsx      # Ring chart for asset breakdown
 │   │   │   ├── HadithBanner.tsx             # Rotating hadith quotes
 │   │   │   ├── Accordion.tsx                # Collapsible info sections
-│   │   │   ├── AIChatbot.tsx                # AI assistant with presets
+│   │   │   ├── AIChatbot.tsx                # AI assistant (controlled by FAB)
 │   │   │   └── WelcomeVideo.tsx             # Welcome video player
 │   ├── navigation/
 │   │   ├── RootNavigator.tsx            # App navigation structure

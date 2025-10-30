@@ -8,10 +8,8 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Animated,
-  Alert,
 } from "react-native";
-import { MessageCircle, X, Send, Sparkles, Mic, Volume2, BookOpen, History, Copy } from "lucide-react-native";
+import { X, Send, Sparkles, BookOpen } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 
@@ -27,6 +25,10 @@ interface Citation {
   source: string;
   reference: string;
   type: "hadith" | "quran" | "scholar" | "fiqh";
+}
+
+interface AIChatbotProps {
+  onClose?: () => void;
 }
 
 const PRESET_QUESTIONS = [
@@ -105,8 +107,7 @@ const EXAMPLE_CITATIONS: Citation[] = [
   { source: "Yusuf Al-Qaradawi", reference: "Fiqh Az-Zakat, p. 42", type: "scholar" },
 ];
 
-export const AIChatbot = () => {
-  const [isOpen, setIsOpen] = useState(false);
+export const AIChatbot: React.FC<AIChatbotProps> = ({ onClose }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "system",
@@ -116,13 +117,10 @@ export const AIChatbot = () => {
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
-  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (isOpen) {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }
-  }, [messages, isOpen]);
+    scrollViewRef.current?.scrollToEnd({ animated: true });
+  }, [messages]);
 
   const handleSendMessage = async (text: string) => {
     if (!text.trim() || isLoading) return;
@@ -224,42 +222,28 @@ export const AIChatbot = () => {
     handleSendMessage(question);
   };
 
-  const handleToggle = () => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, {
-        toValue: 0.9,
-        duration: 100,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 100,
-        useNativeDriver: true,
-      }),
-    ]).start();
-
-    setIsOpen(!isOpen);
+  const handleClose = () => {
+    if (onClose) {
+      onClose();
+    }
   };
 
   const displayMessages = messages.filter((m) => m.role !== "system");
   const showPresets = displayMessages.length === 0;
 
   return (
-    <>
-      {/* Chat Window */}
-      {isOpen && (
-        <View
-          className="absolute right-6 w-[340px] rounded-3xl overflow-hidden"
-          style={{
-            bottom: 110,
-            height: 500,
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 10 },
-            shadowOpacity: 0.25,
-            shadowRadius: 20,
-            elevation: 15,
-          }}
-        >
+    <View
+      className="absolute right-6 w-[340px] rounded-3xl overflow-hidden"
+      style={{
+        bottom: 110,
+        height: 500,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.25,
+        shadowRadius: 20,
+        elevation: 15,
+      }}
+    >
           <KeyboardAvoidingView
             behavior={Platform.OS === "ios" ? "padding" : "height"}
             className="flex-1"
@@ -303,7 +287,7 @@ export const AIChatbot = () => {
                 </View>
               </View>
               <Pressable
-                onPress={handleToggle}
+                onPress={handleClose}
                 style={{ padding: 6 }}
                 android_ripple={{ color: "rgba(255,255,255,0.2)" }}
               >
@@ -451,49 +435,6 @@ export const AIChatbot = () => {
               </View>
             </View>
           </KeyboardAvoidingView>
-        </View>
-      )}
-
-      {/* Floating Button */}
-      <Animated.View
-        style={{
-          position: "absolute",
-          bottom: 100,
-          right: 24,
-          transform: [{ scale: scaleAnim }],
-        }}
-      >
-        <Pressable
-          onPress={handleToggle}
-          className="active:opacity-90"
-          style={{
-            shadowColor: "#000",
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 8,
-            elevation: 8,
-          }}
-        >
-          <LinearGradient
-            colors={["#059669", "#047857"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 32,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {isOpen ? (
-              <X size={28} color="#fff" strokeWidth={2.5} />
-            ) : (
-              <MessageCircle size={28} color="#fff" strokeWidth={2.5} />
-            )}
-          </LinearGradient>
-        </Pressable>
-      </Animated.View>
-    </>
+    </View>
   );
 };

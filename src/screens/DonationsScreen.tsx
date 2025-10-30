@@ -417,7 +417,7 @@ const DonationsScreen = ({ navigation, route }: Props) => {
       />
 
       {/* AI Chatbot */}
-      {showAssistant && <AIChatbot />}
+      {showAssistant && <AIChatbot onClose={() => setShowAssistant(false)} />}
     </View>
   );
 };
