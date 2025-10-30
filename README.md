@@ -38,7 +38,11 @@ Zakatify helps Muslims manage their charitable giving by:
   - Delete donations with confirmation
   - Beautiful category emojis for visual organization
   - Verified Zakat badge for confirmed obligatory payments
-  - Empty state with call-to-action
+  - **NEW: Grouped sections** - Zakat and Sadaqah displayed in separate sections with colored headers
+  - **NEW: Alternating backgrounds** - Emerald for Zakat, Amber for Sadaqah with matching borders
+  - **NEW: Enhanced empty state** - HandHeart icon illustration with helpful tips and prominent CTA
+  - **NEW: Smaller emoji icons** - Reduced from 2xl to xl to prevent text overlap on small screens
+  - **NEW: Better spacing** - Improved layout with proper margins and padding
 
 - **Goal Setting**: Set and track charitable giving goals
   - Annual Zakat goals with progress tracking
@@ -296,11 +300,21 @@ All new components follow the design philosophy with emerald green accents and s
 - **Collapsible Info**: "How Zakat is Calculated" now uses accordion (saves space)
 - **Improved Typography**: Better hierarchy with semibold labels and clear spacing
 - **Hadith Motivation**: Rotating authentic hadiths on Dashboard for spiritual inspiration
+
+**Zakat Calculator Enhancements:**
 - **NEW: Asset Breakdown Visualization**: Ring chart showing zakatable asset distribution
 - **NEW: Debt Management**: "+ Add Debt" button with dedicated form for liabilities
 - **NEW: Save Calculation as Goal**: One-tap creation of annual Zakat goal from results
 - **NEW: Currency Converter UI**: Toggle switch (implementation coming in future update)
 - **NEW: AI Helper Integration**: Prominent "Need Help?" button launches Zakat Assistant
+
+**Donations Screen Enhancements:**
+- **NEW: Sectioned Layout**: Zakat and Sadaqah donations grouped separately when viewing "All"
+- **NEW: Color-Coded Backgrounds**: Emerald-tinted sections for Zakat, amber-tinted for Sadaqah
+- **NEW: Section Headers**: Icon badges and divider lines for clear visual separation
+- **NEW: Enhanced Empty State**: Large HandHeart icon, descriptive text, and prominent CTA button
+- **NEW: Responsive Design**: Smaller emoji icons (xl instead of 2xl) prevent text overlap on small screens
+- **NEW: Better Visual Hierarchy**: Improved spacing, proper flex layouts, and consistent padding
 
 ## Zakat Calculation Logic
 
