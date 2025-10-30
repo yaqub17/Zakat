@@ -69,9 +69,11 @@ export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAsk
   const handleAskAssistant = () => {
     toggleMenu();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    if (onAskAssistant) {
-      onAskAssistant();
-    }
+    setTimeout(() => {
+      if (onAskAssistant) {
+        onAskAssistant();
+      }
+    }, 100);
   };
 
   const rotate = rotation.interpolate({

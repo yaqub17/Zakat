@@ -75,6 +75,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - Available on all main screens (Home, Donations, Zakat)
   - Beautiful labels and color-coded buttons
   - Controls AI Chatbot visibility through parent component state
+  - **FIXED: Icon rotation timing** - Plus icon properly returns to + when menu closes (added delay for assistant action)
 
 - **Enhanced Navigation**: Better tab bar experience
   - **Filled icons** for active tabs
