@@ -59,11 +59,14 @@ Zakatify helps Muslims manage their charitable giving by:
   - **NEW: Edit Goal Functionality** - Inline editing of goal amounts directly from Dashboard cards with save/cancel actions
   - **NEW: Delete Goal Functionality** - Remove goals with confirmation dialog
   - **NEW: Regular Donations Goal Card** - Smaller purple-themed card promoting recurring donation habits (coming soon feature)
+  - **NEW: Dynamic Year Display** - Annual goal now displays as "Donation Goal for [Year]" (e.g., "Donation Goal for 2025") that automatically updates each January 1st
+  - **NEW: Edit Goal End Date** - Click "Change end date" to customize when your annual goal expires, with date picker and save/cancel controls
+  - **NEW: Calendar Year Default** - Goals default to ending December 31st of the current year, but can be customized to any date
 
 - **Beautiful Dashboard**: See your giving journey at a glance
   - Personalized "Assalamu Alaikum" greeting
   - **Next Zakat countdown** - displays days until Zakat due date
-  - Annual Zakat status (due, paid, remaining) with gradient card
+  - **NEW: Donation Goal for [Year]** - Replaces "Annual Zakat" with dynamic year-based display
   - Monthly Sadaqah progress with visual progress bar
   - Recent donations list
   - Total impact statistics with beautiful cards

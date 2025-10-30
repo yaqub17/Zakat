@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal, Image, Alert, TextInput } from "react-native";
+import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal, Image, Alert, TextInput, Platform } from "react-native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator, Target, Building2, ArrowUpRight, CheckCircle2, ShieldCheck, Edit2, Trash2, X, Save, Repeat } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { differenceInDays } from "date-fns";
+import { differenceInDays, format } from "date-fns";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Haptics from "expo-haptics";
 
 import { api } from "@/lib/api";
@@ -24,6 +25,12 @@ const HomeScreen = ({ navigation }: Props) => {
   const [showAssistant, setShowAssistant] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState("");
+  const [editingEndDate, setEditingEndDate] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedEndDate, setSelectedEndDate] = useState(new Date());
+
+  // Get current year for display
+  const currentYear = new Date().getFullYear();
 
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard"],
@@ -105,8 +112,38 @@ const HomeScreen = ({ navigation }: Props) => {
     );
   };
 
-  // Get goal IDs
-  const zakatGoalId = goals?.find((g: any) => g.type === "zakat" && g.period === "annual")?.id;
+  const handleEditEndDate = (currentEndDate: string | null) => {
+    if (currentEndDate) {
+      setSelectedEndDate(new Date(currentEndDate));
+    } else {
+      // Default to end of current year
+      setSelectedEndDate(new Date(currentYear, 11, 31));
+    }
+    setEditingEndDate(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
+
+  const handleSaveEndDate = (goalId: string) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    updateGoalMutation.mutate({
+      goalId,
+      updates: { endDate: selectedEndDate.toISOString() },
+    });
+    setEditingEndDate(false);
+    setShowDatePicker(false);
+  };
+
+  const handleDateChange = (event: any, date?: Date) => {
+    setShowDatePicker(Platform.OS === "ios");
+    if (date) {
+      setSelectedEndDate(date);
+    }
+  };
+
+  // Get goal IDs and end date
+  const zakatGoal = goals?.find((g: any) => g.type === "zakat" && g.period === "annual");
+  const zakatGoalId = zakatGoal?.id;
+  const zakatGoalEndDate = zakatGoal?.endDate;
   const sadaqahGoalId = goals?.find((g: any) => g.type === "sadaqah" && g.period === "monthly")?.id;
 
   // Check if error is authentication-related
@@ -275,7 +312,7 @@ const HomeScreen = ({ navigation }: Props) => {
               }}
             >
               <View className="flex-row items-center justify-between mb-4">
-                <Text className="text-white/80 text-sm font-medium">ANNUAL ZAKAT</Text>
+                <Text className="text-white/80 text-sm font-medium">DONATION GOAL FOR {currentYear}</Text>
                 <View className="flex-row items-center gap-2">
                   {zakatGoalId && data.annualZakat && (
                     <>
@@ -286,7 +323,7 @@ const HomeScreen = ({ navigation }: Props) => {
                         <Edit2 size={16} color="#fff" />
                       </Pressable>
                       <Pressable
-                        onPress={() => handleDeleteGoal(zakatGoalId, "Annual Zakat Goal")}
+                        onPress={() => handleDeleteGoal(zakatGoalId, `Donation Goal for ${currentYear}`)}
                         className="p-1.5 bg-white/20 rounded-lg active:opacity-70"
                       >
                         <Trash2 size={16} color="#fff" />
@@ -358,10 +395,77 @@ const HomeScreen = ({ navigation }: Props) => {
                   <Text className="text-white font-semibold">{formatCurrency(data.annualZakat.paid)}</Text>
                 </View>
                 <View className="items-end">
-                  <Text className="text-white/70 text-xs">Due Date</Text>
-                  <Text className="text-white font-semibold">{formatDate(data.annualZakat.dueDate)}</Text>
+                  <Text className="text-white/70 text-xs">Goal End Date</Text>
+                  {editingEndDate && zakatGoalId ? (
+                    <Pressable
+                      onPress={() => setShowDatePicker(true)}
+                      className="bg-white/20 px-3 py-1.5 rounded-lg active:opacity-70 flex-row items-center"
+                    >
+                      <Text className="text-white font-semibold text-xs mr-1">
+                        {format(selectedEndDate, "MMM d, yyyy")}
+                      </Text>
+                      <Calendar size={12} color="#fff" />
+                    </Pressable>
+                  ) : (
+                    <Text className="text-white font-semibold">
+                      {zakatGoalEndDate ? format(new Date(zakatGoalEndDate), "MMM d, yyyy") : `Dec 31, ${currentYear}`}
+                    </Text>
+                  )}
                 </View>
               </View>
+
+              {/* End Date Edit Controls */}
+              {zakatGoalId && (
+                <View className="mt-3 pt-3 border-t border-white/20">
+                  {editingEndDate ? (
+                    <View className="flex-row items-center gap-2">
+                      <Text className="text-white/70 text-xs flex-1">Editing goal end date</Text>
+                      <Pressable
+                        onPress={() => handleSaveEndDate(zakatGoalId)}
+                        disabled={updateGoalMutation.isPending}
+                        className="bg-white/30 px-3 py-1.5 rounded-lg active:opacity-70 flex-row items-center"
+                      >
+                        {updateGoalMutation.isPending ? (
+                          <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                          <>
+                            <Save size={12} color="#fff" />
+                            <Text className="text-white text-xs font-semibold ml-1">Save</Text>
+                          </>
+                        )}
+                      </Pressable>
+                      <Pressable
+                        onPress={() => {
+                          setEditingEndDate(false);
+                          setShowDatePicker(false);
+                        }}
+                        className="bg-white/20 px-3 py-1.5 rounded-lg active:opacity-70"
+                      >
+                        <X size={12} color="#fff" />
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <Pressable
+                      onPress={() => handleEditEndDate(zakatGoalEndDate)}
+                      className="flex-row items-center justify-center active:opacity-70"
+                    >
+                      <Calendar size={12} color="#fff" opacity={0.7} />
+                      <Text className="text-white/70 text-xs ml-1">Change end date</Text>
+                    </Pressable>
+                  )}
+                </View>
+              )}
+
+              {/* Date Picker Modal */}
+              {showDatePicker && zakatGoalId && (
+                <DateTimePicker
+                  value={selectedEndDate}
+                  mode="date"
+                  display={Platform.OS === "ios" ? "spinner" : "default"}
+                  onChange={handleDateChange}
+                  minimumDate={new Date()}
+                />
+              )}
             </LinearGradient>
           </View>
         ) : (
