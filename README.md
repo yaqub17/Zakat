@@ -24,8 +24,11 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
 - **Donation Tracking**: Record and manage all charitable giving
   - Categorize by type (Zakat, Sadaqah, Zakat al-Fitr, etc.)
   - Add recipients, amounts, dates, and notes
-  - Upload receipt photos
-  - Filter and search donation history
+  - Filter by donation type (All, Zakat, Sadaqah)
+  - View total donated per category
+  - Delete donations with confirmation
+  - Beautiful category emojis for visual organization
+  - Verified Zakat badge for confirmed obligatory payments
 
 - **Goal Setting**: Set and track charitable giving goals
   - Annual Zakat goals with progress tracking
@@ -129,7 +132,8 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 ├── src/
 │   ├── screens/
 │   │   ├── HomeScreen.tsx          # Dashboard with overview
-│   │   ├── DonationsScreen.tsx     # Donation history
+│   │   ├── DonationsScreen.tsx     # Donation history & management
+│   │   ├── AddDonationModalScreen.tsx  # Add/record donations
 │   │   ├── ZakatScreen.tsx         # Zakat calculator
 │   │   └── ProfileScreen.tsx       # User profile & settings
 │   ├── components/
@@ -172,6 +176,7 @@ Potential features for v2:
 - [ ] Automated asset price fetching (gold/silver)
 - [ ] Hijri date conversion and reminders
 - [ ] Charity organization directory
+- [ ] Receipt photo upload and storage
 - [ ] Receipt scanning and OCR
 - [ ] Multi-currency support
 - [ ] Family/household tracking
@@ -179,6 +184,7 @@ Potential features for v2:
 - [ ] Push notifications for reminders
 - [ ] Social features (anonymous leaderboards)
 - [ ] Integration with banking APIs
+- [ ] Edit donation functionality
 
 ## Support
 

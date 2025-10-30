@@ -292,6 +292,7 @@ const HomeScreen = ({ navigation }: Props) => {
         {/* Add Donation Button */}
         <View className="mx-6 mb-8">
           <Pressable
+            onPress={() => navigation.navigate("AddDonationModalScreen")}
             className="bg-emerald-600 py-4 rounded-2xl flex-row items-center justify-center active:opacity-80"
             style={{
               shadowColor: "#059669",

@@ -11,6 +11,7 @@ import DonationsScreen from "@/screens/DonationsScreen";
 import ZakatScreen from "@/screens/ZakatScreen";
 import ProfileScreen from "@/screens/ProfileScreen";
 import LoginModalScreen from "@/screens/LoginModalScreen";
+import AddDonationModalScreen from "@/screens/AddDonationModalScreen";
 
 /**
  * RootStackNavigator
@@ -29,6 +30,11 @@ const RootNavigator = () => {
         name="LoginModalScreen"
         component={LoginModalScreen}
         options={{ presentation: "modal", title: "Login" }}
+      />
+      <RootStack.Screen
+        name="AddDonationModalScreen"
+        component={AddDonationModalScreen}
+        options={{ presentation: "modal", headerShown: false }}
       />
     </RootStack.Navigator>
   );
