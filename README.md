@@ -78,6 +78,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - **FIXED: Auto-close on assistant open** - FAB menu automatically closes and icon resets to + when assistant opens
   - **FIXED: Icon rotation timing** - Plus icon properly animates back to + when any action is selected
   - **FIXED: Close assistant via FAB** - Clicking FAB button when assistant is open now closes the assistant
+  - **FIXED: Icon always shows +** - Added useEffect to ensure icon stays at + rotation when both menu and assistant are closed
 
 - **Enhanced Navigation**: Better tab bar experience
   - **Filled icons** for active tabs

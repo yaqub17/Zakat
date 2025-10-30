@@ -41,6 +41,18 @@ export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAsk
     }
   }, [assistantOpen, isOpen, rotation, scale]);
 
+  // Ensure rotation is always 0 when assistant is open or menu is closed
+  React.useEffect(() => {
+    if (!assistantOpen && !isOpen) {
+      // Both closed - ensure icon is at 0 (showing +)
+      Animated.spring(rotation, {
+        toValue: 0,
+        useNativeDriver: true,
+        friction: 5,
+      }).start();
+    }
+  }, [assistantOpen, isOpen, rotation]);
+
   const toggleMenu = () => {
     // If assistant is open, close it instead of opening menu
     if (assistantOpen) {
