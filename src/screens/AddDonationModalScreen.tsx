@@ -13,10 +13,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X, Calendar } from "lucide-react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
+import * as Haptics from "expo-haptics";
 
 import { api } from "@/lib/api";
 import type { RootStackScreenProps } from "@/navigation/types";
 import type { CreateDonationRequest, DonationType } from "@/shared/contracts";
+import { Toast, useToast } from "@/components/Toast";
 
 type Props = RootStackScreenProps<"AddDonationModalScreen">;
 
@@ -40,6 +42,7 @@ const CATEGORIES = [
 const AddDonationModalScreen = ({ navigation }: Props) => {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const { toastState, showToast, hideToast } = useToast();
 
   const [donation, setDonation] = useState<Partial<CreateDonationRequest>>({
     type: "sadaqah",
@@ -60,22 +63,30 @@ const AddDonationModalScreen = ({ navigation }: Props) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["donations"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
-      Alert.alert("Success", "Donation recorded successfully!", [
-        { text: "OK", onPress: () => navigation.goBack() },
-      ]);
+
+      // Show success toast
+      showToast("Donation recorded successfully! 🎉", "success");
+
+      // Close modal after a short delay
+      setTimeout(() => {
+        navigation.goBack();
+      }, 1500);
     },
     onError: (error: any) => {
-      Alert.alert("Error", error.message || "Failed to record donation");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      showToast(error.message || "Failed to record donation", "error");
     },
   });
 
   const handleSubmit = () => {
     if (!donation.title?.trim()) {
-      Alert.alert("Missing Information", "Please enter a title for this donation");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      showToast("Please enter a title for this donation", "error");
       return;
     }
     if (!donation.amount || donation.amount <= 0) {
-      Alert.alert("Invalid Amount", "Please enter a valid amount");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      showToast("Please enter a valid amount", "error");
       return;
     }
 
@@ -93,6 +104,14 @@ const AddDonationModalScreen = ({ navigation }: Props) => {
 
   return (
     <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
+      {/* Toast Notification */}
+      <Toast
+        visible={toastState.visible}
+        message={toastState.message}
+        type={toastState.type}
+        onHide={hideToast}
+      />
+
       {/* Header */}
       <View className="bg-white border-b border-stone-200 px-6 py-4 flex-row items-center justify-between">
         <Text className="text-2xl font-bold text-emerald-800">Add Donation</Text>
