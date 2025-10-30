@@ -27,7 +27,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - Receivables
   - Automatic nisab calculation (Gold or Silver benchmark)
   - Asset management with AssetForm component
-  - **NEW: Visual asset breakdown chart** - Ring/donut chart showing proportions of each asset type
+  - **NEW: Visual asset breakdown chart** - Ring/donut chart showing proportions of each asset type, displayed prominently above the asset list for immediate visualization
   - **NEW: Debt tracking** - Add immediate debts (within 1 month) with dedicated DebtForm
   - **NEW: "+ Add Debt" button** - Quick access to add liabilities
   - **NEW: Save as Annual Goal** - Automatically create Zakat goal from calculation results
@@ -342,7 +342,7 @@ All new components follow the design philosophy with emerald green accents and s
   - **Better Spacing** - More padding and breathing room for elegant appearance
 
 **Zakat Calculator Enhancements:**
-- **NEW: Asset Breakdown Visualization**: Ring chart showing zakatable asset distribution
+- **NEW: Asset Breakdown Visualization**: Ring chart showing zakatable asset distribution, now displayed above the asset list for immediate visualization (visible as soon as you add assets)
 - **NEW: Debt Management**: "+ Add Debt" button with dedicated form for liabilities
 - **NEW: Save Calculation as Goal**: One-tap creation of annual Zakat goal from results
 - **NEW: Currency Converter UI**: Toggle switch (implementation coming in future update)

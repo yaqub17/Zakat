@@ -407,6 +407,13 @@ const ZakatScreen = ({ navigation }: Props) => {
             </Pressable>
           </View>
 
+          {/* Asset Breakdown Chart */}
+          {assets && assets.length > 0 && (
+            <View className="mb-4">
+              <ZakatBreakdownChart breakdown={assets} />
+            </View>
+          )}
+
           {assets && assets.length > 0 ? (
             <View className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
               {assets.map((asset, index) => {
@@ -737,13 +744,6 @@ const ZakatScreen = ({ navigation }: Props) => {
                 )}
               </View>
             </LinearGradient>
-          </View>
-        )}
-
-        {/* Asset Breakdown Chart */}
-        {calculationResult && calculationResult.breakdown && calculationResult.breakdown.length > 0 && (
-          <View className="mx-6 mb-4">
-            <ZakatBreakdownChart breakdown={calculationResult.breakdown} />
           </View>
         )}
 
