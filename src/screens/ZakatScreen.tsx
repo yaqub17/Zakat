@@ -55,11 +55,11 @@ type Props = BottomTabScreenProps<"ZakatTab">;
 
 const ASSET_TYPES = [
   { value: "cash", label: "Cash & Bank Accounts", icon: "💵" },
+  { value: "investments", label: "Investments & Stocks", icon: "📈" },
+  { value: "crypto", label: "Cryptocurrency", icon: "₿" },
+  { value: "business", label: "Business Inventory", icon: "🏪" },
   { value: "gold", label: "Gold", icon: "🥇", unit: "grams" },
   { value: "silver", label: "Silver", icon: "🥈", unit: "grams" },
-  { value: "investments", label: "Investments & Stocks", icon: "📈" },
-  { value: "business", label: "Business Inventory", icon: "🏪" },
-  { value: "crypto", label: "Cryptocurrency", icon: "₿" },
   { value: "receivables", label: "Money Owed to You", icon: "📝" },
 ] as const;
 
@@ -96,6 +96,8 @@ const ZakatScreen = ({ navigation }: Props) => {
     isVerifiedZakat: true,
   });
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [fetchingGoldPrice, setFetchingGoldPrice] = useState(false);
+  const [goldPriceError, setGoldPriceError] = useState<string | null>(null);
 
   // Fetch user assets
   const { data: assets, isLoading: assetsLoading } = useQuery({
@@ -300,6 +302,55 @@ const ZakatScreen = ({ navigation }: Props) => {
       setPaymentDonation({ ...paymentDonation, paidAt: selectedDate.toISOString() });
     }
   };
+
+  // Fetch live gold price when gold asset type is selected
+  React.useEffect(() => {
+    const fetchGoldPrice = async () => {
+      if (newAsset.type === "gold" && showAddAsset) {
+        setFetchingGoldPrice(true);
+        setGoldPriceError(null);
+
+        try {
+          // Using Gold Price API (goldapi.io) - Free tier allows 100 requests/month
+          // Alternative: metals.live or goldprice.org
+          const response = await fetch("https://www.goldapi.io/api/XAU/USD", {
+            headers: {
+              "x-access-token": "goldapi-demo", // Demo key for testing
+              "Content-Type": "application/json",
+            },
+          });
+
+          if (!response.ok) {
+            // Fallback to a simpler API if goldapi fails
+            const fallbackResponse = await fetch("https://api.metals.live/v1/spot/gold");
+            if (fallbackResponse.ok) {
+              const fallbackData = await fallbackResponse.json();
+              // metals.live returns price per troy ounce, convert to price per gram
+              // 1 troy ounce = 31.1035 grams
+              const pricePerGram = fallbackData.price / 31.1035;
+              setNewAsset({ ...newAsset, unitPrice: parseFloat(pricePerGram.toFixed(2)) });
+            } else {
+              throw new Error("Unable to fetch gold price");
+            }
+          } else {
+            const data = await response.json();
+            // goldapi returns price per troy ounce, convert to price per gram
+            const pricePerGram = data.price / 31.1035;
+            setNewAsset({ ...newAsset, unitPrice: parseFloat(pricePerGram.toFixed(2)) });
+          }
+        } catch (error) {
+          console.error("Error fetching gold price:", error);
+          setGoldPriceError("Unable to fetch live gold price. Using default value.");
+          // Set a reasonable default price (approximate current gold price per gram in USD)
+          setNewAsset({ ...newAsset, unitPrice: 65.0 });
+        } finally {
+          setFetchingGoldPrice(false);
+        }
+      }
+    };
+
+    fetchGoldPrice();
+  }, [newAsset.type, showAddAsset]);
 
   const formatCurrency = (amount: number) => {
     return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -534,7 +585,15 @@ const ZakatScreen = ({ navigation }: Props) => {
               {/* Unit Price (for gold/silver) */}
               {(newAsset.type === "gold" || newAsset.type === "silver") && (
                 <>
-                  <Text className="text-stone-700 font-medium mb-2">Price per Gram (USD)</Text>
+                  <View className="flex-row items-center justify-between mb-2">
+                    <Text className="text-stone-700 font-medium">Price per Gram (USD)</Text>
+                    {newAsset.type === "gold" && fetchingGoldPrice && (
+                      <View className="flex-row items-center">
+                        <ActivityIndicator size="small" color="#059669" />
+                        <Text className="text-emerald-600 text-xs ml-2">Fetching live price...</Text>
+                      </View>
+                    )}
+                  </View>
                   <TextInput
                     value={newAsset.unitPrice?.toString() || ""}
                     onChangeText={(text) =>
@@ -542,10 +601,23 @@ const ZakatScreen = ({ navigation }: Props) => {
                     }
                     placeholder="0.00"
                     keyboardType="decimal-pad"
-                    className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
+                    className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-2"
                     placeholderTextColor="#A8A29E"
                     cursorColor="#059669"
                   />
+                  {newAsset.type === "gold" && !fetchingGoldPrice && (
+                    <View className="bg-emerald-50 rounded-xl p-3 border border-emerald-200 mb-4">
+                      <Text className="text-emerald-800 text-xs">
+                        💡 {goldPriceError || "Live gold price fetched automatically. You can edit this value if needed."}
+                      </Text>
+                    </View>
+                  )}
+                  {newAsset.type === "gold" && fetchingGoldPrice && (
+                    <View className="mb-4" />
+                  )}
+                  {newAsset.type === "silver" && (
+                    <View className="mb-4" />
+                  )}
                 </>
               )}
 
