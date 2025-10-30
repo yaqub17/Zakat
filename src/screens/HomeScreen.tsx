@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View, ScrollView, Pressable, ActivityIndicator } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { Heart, TrendingUp, Calendar, Plus } from "lucide-react-native";
+import { Heart, TrendingUp, Calendar, Plus, LogIn } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/lib/api";
@@ -17,7 +17,11 @@ const HomeScreen = ({ navigation }: Props) => {
   const { data, isLoading, error } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.get<GetDashboardResponse>("/api/dashboard"),
+    retry: false, // Don't retry on auth errors
   });
+
+  // Check if error is authentication-related
+  const isAuthError = error?.message?.includes("401") || error?.message?.includes("Unauthorized");
 
   if (isLoading) {
     return (
@@ -28,7 +32,84 @@ const HomeScreen = ({ navigation }: Props) => {
     );
   }
 
-  if (error) {
+  // Show login prompt if user is not authenticated
+  if (isAuthError) {
+    return (
+      <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
+        <View className="flex-1 items-center justify-center px-6">
+          <View className="items-center mb-8">
+            <Text className="text-4xl font-bold text-emerald-800 mb-2">Zakat & Sadaqah</Text>
+            <Text className="text-4xl font-bold text-emerald-800 mb-4">Tracker</Text>
+            <Text className="text-stone-600 text-center">
+              Track your charitable giving journey
+            </Text>
+          </View>
+
+          <View className="w-full max-w-sm mb-6">
+            <View className="bg-white rounded-2xl p-6 border border-stone-200 mb-4">
+              <View className="flex-row items-center mb-4">
+                <View className="bg-emerald-100 p-3 rounded-full">
+                  <TrendingUp size={24} color="#059669" />
+                </View>
+                <Text className="ml-3 text-stone-800 font-semibold flex-1">
+                  Calculate Your Zakat
+                </Text>
+              </View>
+              <Text className="text-stone-600 text-sm">
+                Smart calculator based on your assets and nisab thresholds
+              </Text>
+            </View>
+
+            <View className="bg-white rounded-2xl p-6 border border-stone-200 mb-4">
+              <View className="flex-row items-center mb-4">
+                <View className="bg-amber-100 p-3 rounded-full">
+                  <Heart size={24} color="#F59E0B" />
+                </View>
+                <Text className="ml-3 text-stone-800 font-semibold flex-1">
+                  Track Donations
+                </Text>
+              </View>
+              <Text className="text-stone-600 text-sm">
+                Record and manage all your Zakat and Sadaqah giving
+              </Text>
+            </View>
+
+            <View className="bg-white rounded-2xl p-6 border border-stone-200">
+              <View className="flex-row items-center mb-4">
+                <View className="bg-emerald-100 p-3 rounded-full">
+                  <Calendar size={24} color="#059669" />
+                </View>
+                <Text className="ml-3 text-stone-800 font-semibold flex-1">
+                  Set Goals
+                </Text>
+              </View>
+              <Text className="text-stone-600 text-sm">
+                Annual Zakat and monthly Sadaqah goal tracking
+              </Text>
+            </View>
+          </View>
+
+          <Pressable
+            onPress={() => navigation.navigate("LoginModalScreen")}
+            className="bg-emerald-600 py-4 px-8 rounded-2xl flex-row items-center justify-center active:opacity-80"
+            style={{
+              shadowColor: "#059669",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 5,
+            }}
+          >
+            <LogIn size={24} color="#fff" />
+            <Text className="text-white font-bold text-lg ml-2">Sign In to Get Started</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  // Show generic error if it's not an auth error
+  if (error && !isAuthError) {
     return (
       <View className="flex-1 items-center justify-center bg-stone-50 p-6">
         <Text className="text-lg font-semibold text-red-600 mb-2">Error Loading Dashboard</Text>
@@ -114,7 +195,10 @@ const HomeScreen = ({ navigation }: Props) => {
               <Text className="text-stone-600 text-sm mb-4">
                 Calculate your annual Zakat obligation and track your progress.
               </Text>
-              <Pressable className="bg-emerald-600 py-3 rounded-xl active:opacity-80">
+              <Pressable
+                onPress={() => navigation.navigate("ZakatTab")}
+                className="bg-emerald-600 py-3 rounded-xl active:opacity-80"
+              >
                 <Text className="text-white text-center font-semibold">Calculate Zakat</Text>
               </Pressable>
             </View>
