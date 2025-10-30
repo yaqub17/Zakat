@@ -1,0 +1,228 @@
+import React from "react";
+import { Text, View, ScrollView, Pressable, ActivityIndicator } from "react-native";
+import { useQuery } from "@tanstack/react-query";
+import { LinearGradient } from "expo-linear-gradient";
+import { Heart, TrendingUp, Calendar, Plus } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { api } from "@/lib/api";
+import type { GetDashboardResponse } from "@/shared/contracts";
+import type { BottomTabScreenProps } from "@/navigation/types";
+
+type Props = BottomTabScreenProps<"HomeTab">;
+
+const HomeScreen = ({ navigation }: Props) => {
+  const insets = useSafeAreaInsets();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api.get<GetDashboardResponse>("/api/dashboard"),
+  });
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-stone-50">
+        <ActivityIndicator size="large" color="#059669" />
+        <Text className="mt-4 text-stone-600">Loading your dashboard...</Text>
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View className="flex-1 items-center justify-center bg-stone-50 p-6">
+        <Text className="text-lg font-semibold text-red-600 mb-2">Error Loading Dashboard</Text>
+        <Text className="text-center text-stone-600">{error.message}</Text>
+      </View>
+    );
+  }
+
+  const formatCurrency = (amount: number) => {
+    return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
+  const formatDate = (dateStr: string | null) => {
+    if (!dateStr) return "Not set";
+    return new Date(dateStr).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  return (
+    <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View className="px-6 py-6">
+          <Text className="text-3xl font-bold text-emerald-800">Assalamu Alaikum</Text>
+          <Text className="text-stone-600 mt-1">Track your giving journey</Text>
+        </View>
+
+        {/* Annual Zakat Card */}
+        {data?.annualZakat ? (
+          <View className="mx-6 mb-4">
+            <LinearGradient
+              colors={["#059669", "#047857"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 20,
+                padding: 20,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.15,
+                shadowRadius: 8,
+                elevation: 5,
+              }}
+            >
+              <View className="flex-row items-center justify-between mb-4">
+                <Text className="text-white/80 text-sm font-medium">ANNUAL ZAKAT</Text>
+                <Calendar size={20} color="#fff" opacity={0.8} />
+              </View>
+
+              <Text className="text-white text-4xl font-bold mb-1">
+                {formatCurrency(data.annualZakat.remaining)}
+              </Text>
+              <Text className="text-white/70 text-sm mb-4">remaining to pay</Text>
+
+              <View className="bg-white/20 h-2 rounded-full overflow-hidden mb-3">
+                <View
+                  className="bg-white h-full rounded-full"
+                  style={{
+                    width: `${Math.min((data.annualZakat.paid / data.annualZakat.due) * 100, 100)}%`,
+                  }}
+                />
+              </View>
+
+              <View className="flex-row justify-between items-center">
+                <View>
+                  <Text className="text-white/70 text-xs">Paid</Text>
+                  <Text className="text-white font-semibold">{formatCurrency(data.annualZakat.paid)}</Text>
+                </View>
+                <View className="items-end">
+                  <Text className="text-white/70 text-xs">Due Date</Text>
+                  <Text className="text-white font-semibold">{formatDate(data.annualZakat.dueDate)}</Text>
+                </View>
+              </View>
+            </LinearGradient>
+          </View>
+        ) : (
+          <View className="mx-6 mb-4">
+            <View className="bg-white rounded-2xl p-6 border border-stone-200">
+              <Text className="text-stone-800 font-semibold mb-2">Set Your Zakat Goal</Text>
+              <Text className="text-stone-600 text-sm mb-4">
+                Calculate your annual Zakat obligation and track your progress.
+              </Text>
+              <Pressable className="bg-emerald-600 py-3 rounded-xl active:opacity-80">
+                <Text className="text-white text-center font-semibold">Calculate Zakat</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {/* Monthly Sadaqah Card */}
+        {data?.monthlySadaqah ? (
+          <View className="mx-6 mb-4">
+            <View
+              className="bg-white rounded-2xl p-5"
+              style={{
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 6,
+                elevation: 3,
+              }}
+            >
+              <View className="flex-row items-center justify-between mb-3">
+                <Text className="text-stone-800 font-semibold text-base">Monthly Sadaqah</Text>
+                <Heart size={20} color="#F59E0B" />
+              </View>
+
+              <View className="flex-row items-end mb-3">
+                <Text className="text-stone-900 text-3xl font-bold">{formatCurrency(data.monthlySadaqah.current)}</Text>
+                <Text className="text-stone-500 text-sm mb-1 ml-2">
+                  / {formatCurrency(data.monthlySadaqah.target)}
+                </Text>
+              </View>
+
+              <View className="bg-stone-100 h-3 rounded-full overflow-hidden">
+                <View
+                  className="bg-amber-500 h-full rounded-full"
+                  style={{
+                    width: `${Math.min(data.monthlySadaqah.percentage, 100)}%`,
+                  }}
+                />
+              </View>
+
+              <Text className="text-stone-600 text-xs mt-2">{data.monthlySadaqah.percentage.toFixed(0)}% complete</Text>
+            </View>
+          </View>
+        ) : null}
+
+        {/* Impact Stats */}
+        <View className="mx-6 mb-4">
+          <Text className="text-stone-800 font-bold text-lg mb-3">Your Impact</Text>
+          <View className="flex-row gap-3">
+            <View className="flex-1 bg-emerald-50 rounded-xl p-4 border border-emerald-100">
+              <TrendingUp size={20} color="#059669" />
+              <Text className="text-emerald-900 text-2xl font-bold mt-2">
+                {formatCurrency(data?.totalImpact.totalDonated || 0)}
+              </Text>
+              <Text className="text-emerald-700 text-xs mt-1">Total Given</Text>
+            </View>
+            <View className="flex-1 bg-amber-50 rounded-xl p-4 border border-amber-100">
+              <Heart size={20} color="#F59E0B" />
+              <Text className="text-amber-900 text-2xl font-bold mt-2">{data?.totalImpact.donationCount || 0}</Text>
+              <Text className="text-amber-700 text-xs mt-1">Donations</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Recent Donations */}
+        {data?.recentDonations && data.recentDonations.length > 0 ? (
+          <View className="mx-6 mb-6">
+            <Text className="text-stone-800 font-bold text-lg mb-3">Recent Donations</Text>
+            <View className="bg-white rounded-2xl overflow-hidden border border-stone-200">
+              {data.recentDonations.map((donation, index) => (
+                <View
+                  key={donation.id}
+                  className={`p-4 flex-row justify-between items-center ${
+                    index !== data.recentDonations.length - 1 ? "border-b border-stone-100" : ""
+                  }`}
+                >
+                  <View className="flex-1">
+                    <Text className="text-stone-800 font-medium">{donation.title}</Text>
+                    <Text className="text-stone-500 text-xs mt-1">
+                      {formatDate(donation.paidAt)} • {donation.type === "zakat" ? "Zakat" : "Sadaqah"}
+                    </Text>
+                  </View>
+                  <Text className="text-emerald-600 font-bold">{formatCurrency(donation.amount)}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {/* Add Donation Button */}
+        <View className="mx-6 mb-8">
+          <Pressable
+            className="bg-emerald-600 py-4 rounded-2xl flex-row items-center justify-center active:opacity-80"
+            style={{
+              shadowColor: "#059669",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 8,
+              elevation: 5,
+            }}
+          >
+            <Plus size={24} color="#fff" />
+            <Text className="text-white font-bold text-lg ml-2">Add Donation</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default HomeScreen;
