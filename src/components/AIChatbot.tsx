@@ -191,19 +191,23 @@ export const AIChatbot = () => {
               colors={["#059669", "#047857"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
-              className="px-5 py-4 flex-row items-center justify-between"
+              className="px-4 py-3 flex-row items-center justify-between"
             >
-              <View className="flex-row items-center flex-1">
+              <View className="flex-row items-center flex-1 mr-2">
                 <View className="items-center justify-center">
-                  <Sparkles size={24} color="#fff" />
+                  <Sparkles size={20} color="#fff" />
                 </View>
-                <View className="ml-3 justify-center">
-                  <Text className="text-white font-bold text-lg">Zakat Assistant</Text>
-                  <Text className="text-emerald-100 text-xs">Ask me anything</Text>
+                <View className="ml-2 justify-center flex-1">
+                  <Text className="text-white font-bold text-base" numberOfLines={1}>
+                    Zakat Assistant
+                  </Text>
+                  <Text className="text-emerald-100 text-xs" numberOfLines={1}>
+                    Ask me anything
+                  </Text>
                 </View>
               </View>
-              <Pressable onPress={handleToggle} className="p-2 active:opacity-70">
-                <X size={24} color="#fff" />
+              <Pressable onPress={handleToggle} className="p-1.5 active:opacity-70">
+                <X size={20} color="#fff" />
               </Pressable>
             </LinearGradient>
 
