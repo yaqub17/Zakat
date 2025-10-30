@@ -2,7 +2,7 @@
 // User onboarding flow with 3 steps
 
 import React, { useState } from "react";
-import { View, Text, Pressable, ScrollView, Modal } from "react-native";
+import { View, Text, Pressable, ScrollView, Modal, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Target, Wallet, TrendingUp, ArrowRight, Check } from "lucide-react-native";
@@ -118,8 +118,13 @@ const OnboardingScreen = ({ navigation }: Props) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
       >
-        {/* Header */}
-        <View className="px-6 pt-4 pb-3">
+        {/* Header with Logo */}
+        <View className="px-6 pt-4 pb-3 items-center">
+          <Image
+            source={require("../../assets/image-1761845915.png")}
+            style={{ width: 80, height: 80, marginBottom: 12 }}
+            resizeMode="contain"
+          />
           <Text className="text-2xl font-bold text-emerald-800 mb-1">Welcome to Zakatify!</Text>
           <Text className="text-stone-600 text-sm">Let&apos;s get you started in 3 simple steps</Text>
         </View>

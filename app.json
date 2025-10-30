@@ -1,17 +1,29 @@
 {
   "expo": {
-    "name": "vibecode",
-    "slug": "vibecode",
-    "scheme": "vibecode",
+    "name": "Zakatify",
+    "slug": "zakatify",
+    "scheme": "zakatify",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/image-1761845915.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/image-1761845915.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#059669"
+    },
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.zakatify.app"
     },
     "android": {
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/image-1761845915.png",
+        "backgroundColor": "#059669"
+      },
+      "package": "com.zakatify.app"
     }
   }
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { Text, View, Pressable, ScrollView } from "react-native";
+import { Text, View, Pressable, ScrollView, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Settings, Download, Users, Bell, Shield } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
@@ -13,8 +13,13 @@ const ProfileScreen = ({ navigation }: Props) => {
 
   return (
     <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="px-6 py-6">
+      {/* Header with Logo */}
+      <View className="px-6 py-6 items-center">
+        <Image
+          source={require("../../assets/image-1761845915.png")}
+          style={{ width: 60, height: 60, marginBottom: 8 }}
+          resizeMode="contain"
+        />
         <Text className="text-3xl font-bold text-emerald-800">Profile</Text>
         <Text className="text-stone-600 mt-1">Manage your account and preferences</Text>
       </View>

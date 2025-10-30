@@ -1,5 +1,9 @@
 # Zakatify - Zakat & Sadaqah Tracker
 
+<div align="center">
+  <img src="./assets/image-1761845915.png" alt="Zakatify Logo" width="120" height="120" />
+</div>
+
 A beautiful, comprehensive mobile app for tracking charitable giving (Zakat and Sadaqah) built with Expo and React Native.
 
 ## Overview
@@ -172,6 +176,7 @@ Zakatify helps Muslims manage their charitable giving by:
 - **Accent**: Gold (#F59E0B) - traditional Islamic aesthetic
 - **Background**: Stone/cream tones for warmth
 - **Cards**: Subtle shadows and rounded corners for depth
+- **Logo**: Prominently displayed on Onboarding and Profile screens
 
 ### Inspiration
 The design draws from premium fintech apps like Copilot and Monarch Money, combined with Islamic aesthetic elements:
