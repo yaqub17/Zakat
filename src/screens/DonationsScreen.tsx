@@ -148,7 +148,11 @@ const DonationsScreen = ({ navigation, route }: Props) => {
       )}
 
       {/* Donations List */}
-      <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 px-6"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
+      >
         {isLoading ? (
           <View className="items-center justify-center py-20">
             <ActivityIndicator size="large" color="#059669" />

@@ -101,7 +101,11 @@ const AddDonationModalScreen = ({ navigation }: Props) => {
         </Pressable>
       </View>
 
-      <ScrollView className="flex-1 px-6 py-6" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 px-6 py-6"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
+      >
         {/* Donation Type */}
         <Text className="text-stone-800 font-semibold mb-3">Type</Text>
         <View className="flex-row gap-3 mb-6">

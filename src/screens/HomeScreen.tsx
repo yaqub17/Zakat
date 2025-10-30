@@ -145,7 +145,11 @@ const HomeScreen = ({ navigation }: Props) => {
 
   return (
     <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
+      >
         {/* Header */}
         <View className="px-6 py-6">
           <Text className="text-3xl font-bold text-emerald-800">Assalamu Alaikum</Text>

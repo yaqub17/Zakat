@@ -316,6 +316,13 @@ All new components follow the design philosophy with emerald green accents and s
 - **NEW: Responsive Design**: Smaller emoji icons (xl instead of 2xl) prevent text overlap on small screens
 - **NEW: Better Visual Hierarchy**: Improved spacing, proper flex layouts, and consistent padding
 
+**Scrolling & UX Improvements:**
+- **NEW: Smooth Scrolling**: All screens now have proper `contentContainerStyle` with bottom padding
+- **NEW: Full Content Access**: Bottom content is now fully reachable on all screens
+- **NEW: FAB Clearance**: 100px bottom padding accounts for Floating Action Button
+- **NEW: Safe Area Handling**: Proper inset handling for devices with notches/home indicators
+- **Fixed**: HomeScreen, DonationsScreen, ZakatScreen, and AddDonationModalScreen scrolling issues
+
 ## Zakat Calculation Logic
 
 The app uses standard Islamic jurisprudence for Zakat calculation:
