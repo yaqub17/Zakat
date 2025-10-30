@@ -271,13 +271,14 @@ export const AIChatbot = () => {
 
             {/* Input Area */}
             <View className="bg-white border-t border-stone-200 px-4 py-3">
-              <View className="flex-row items-center bg-stone-100 rounded-2xl px-4 py-2">
+              <View className="flex-row items-center bg-stone-100 rounded-2xl px-4 py-3">
                 <TextInput
                   value={inputText}
                   onChangeText={setInputText}
                   placeholder="Ask a question..."
                   placeholderTextColor="#A8A29E"
                   className="flex-1 text-stone-800 text-base"
+                  style={{ paddingVertical: 0 }}
                   cursorColor="#059669"
                   multiline
                   maxLength={500}
@@ -287,7 +288,7 @@ export const AIChatbot = () => {
                 <Pressable
                   onPress={() => handleSendMessage(inputText)}
                   disabled={!inputText.trim() || isLoading}
-                  className={`ml-2 p-2 rounded-xl ${
+                  className={`ml-2 p-2.5 rounded-xl ${
                     inputText.trim() && !isLoading ? "bg-emerald-600" : "bg-stone-300"
                   }`}
                 >
