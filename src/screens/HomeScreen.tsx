@@ -2,7 +2,7 @@ import React from "react";
 import { Text, View, ScrollView, Pressable, ActivityIndicator } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
-import { Heart, TrendingUp, Calendar, Plus, LogIn } from "lucide-react-native";
+import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/lib/api";
@@ -262,6 +262,132 @@ const HomeScreen = ({ navigation }: Props) => {
               <Text className="text-amber-700 text-xs mt-1">Donations</Text>
             </View>
           </View>
+        </View>
+
+        {/* Zakat Organizations */}
+        <View className="mx-6 mb-4">
+          <Text className="text-stone-800 font-bold text-lg mb-3">Trusted Zakat Organizations</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12 }}
+          >
+            <Pressable
+              onPress={() => {
+                // Open Islamic Relief
+                import('expo-linking').then((Linking) => {
+                  Linking.openURL('https://www.islamic-relief.org/');
+                });
+              }}
+              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              style={{
+                width: 140,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.05,
+                shadowRadius: 4,
+                elevation: 2,
+              }}
+            >
+              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
+                <ExternalLink size={20} color="#059669" />
+              </View>
+              <Text className="text-stone-800 font-semibold text-sm mb-1">Islamic Relief</Text>
+              <Text className="text-stone-500 text-xs">Global charity</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                import('expo-linking').then((Linking) => {
+                  Linking.openURL('https://www.hidaya.org/');
+                });
+              }}
+              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              style={{
+                width: 140,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.05,
+                shadowRadius: 4,
+                elevation: 2,
+              }}
+            >
+              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
+                <ExternalLink size={20} color="#059669" />
+              </View>
+              <Text className="text-stone-800 font-semibold text-sm mb-1">Hidayah Foundation</Text>
+              <Text className="text-stone-500 text-xs">Education focus</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                import('expo-linking').then((Linking) => {
+                  Linking.openURL('https://mytennights.org/');
+                });
+              }}
+              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              style={{
+                width: 140,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.05,
+                shadowRadius: 4,
+                elevation: 2,
+              }}
+            >
+              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
+                <ExternalLink size={20} color="#059669" />
+              </View>
+              <Text className="text-stone-800 font-semibold text-sm mb-1">MyTenNights</Text>
+              <Text className="text-stone-500 text-xs">Ramadan giving</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                import('expo-linking').then((Linking) => {
+                  Linking.openURL('https://www.zakat.org/');
+                });
+              }}
+              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              style={{
+                width: 140,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.05,
+                shadowRadius: 4,
+                elevation: 2,
+              }}
+            >
+              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
+                <ExternalLink size={20} color="#059669" />
+              </View>
+              <Text className="text-stone-800 font-semibold text-sm mb-1">Zakat Foundation</Text>
+              <Text className="text-stone-500 text-xs">America-based</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => {
+                import('expo-linking').then((Linking) => {
+                  Linking.openURL('https://www.mgrelief.org/');
+                });
+              }}
+              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              style={{
+                width: 140,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.05,
+                shadowRadius: 4,
+                elevation: 2,
+              }}
+            >
+              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
+                <ExternalLink size={20} color="#059669" />
+              </View>
+              <Text className="text-stone-800 font-semibold text-sm mb-1">Muslim Global Relief</Text>
+              <Text className="text-stone-500 text-xs">Crisis relief</Text>
+            </Pressable>
+          </ScrollView>
         </View>
 
         {/* Recent Donations */}

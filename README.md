@@ -41,6 +41,12 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
   - Monthly Sadaqah progress
   - Recent donations list
   - Total impact statistics
+  - Quick access to top 5 trusted Zakat organizations with external links:
+    - Islamic Relief
+    - Hidayah Foundation
+    - MyTenNights
+    - Zakat Foundation of America
+    - Muslim Global Relief
 
 - **AI Zakat Assistant**: Get instant answers with GPT-powered chatbot
   - Available on every screen via floating button
