@@ -87,6 +87,15 @@ Zakatify helps Muslims manage their charitable giving by:
   - Smart, contextual responses based on Islamic jurisprudence
   - Beautiful chat interface with conversation history
   - Reminders to consult local scholars for specific rulings
+  - **NEW: Conversational Memory** - AI remembers context from previous questions in the same session
+  - **NEW: Scholarly Citations** - Automatic parsing and display of Islamic sources (Quran, Hadith, scholars)
+  - **NEW: Visual Source Badges** - Color-coded citation badges (Emerald for Quran, Blue for Hadith, Amber for scholars)
+  - **NEW: Step-by-Step Examples** - AI provides concrete numerical examples for calculations
+  - **NEW: Enhanced System Prompt** - Instructs AI to cite sources, provide examples, and maintain context
+  - **NEW: Citation Parser** - Automatically extracts references from AI responses
+  - **NEW: Example Indicators** - Badge shows when response includes practical examples
+  - **NEW: Haptic Feedback** - Success/error haptics on message send
+  - **NEW: Increased Token Limit** - 600 tokens (up from 500) for more detailed answers
 
 - **Welcome Video**: Professional AI-generated introduction
   - Cinematic 12-second Sora-2 generated video

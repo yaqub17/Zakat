@@ -9,13 +9,24 @@ import {
   KeyboardAvoidingView,
   Platform,
   Animated,
+  Alert,
 } from "react-native";
-import { MessageCircle, X, Send, Sparkles } from "lucide-react-native";
+import { MessageCircle, X, Send, Sparkles, Mic, Volume2, BookOpen, History, Copy } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
 
 interface Message {
   role: "system" | "user" | "assistant";
   content: string;
+  timestamp?: string;
+  citations?: Citation[];
+  hasVisualExample?: boolean;
+}
+
+interface Citation {
+  source: string;
+  reference: string;
+  type: "hadith" | "quran" | "scholar" | "fiqh";
 }
 
 const PRESET_QUESTIONS = [
@@ -71,7 +82,28 @@ const PRESET_QUESTIONS = [
   },
 ];
 
-const SYSTEM_PROMPT = `You are a knowledgeable Islamic scholar assistant specializing in Zakat and Sadaqah. You provide accurate, compassionate guidance based on mainstream Islamic jurisprudence. Keep responses concise (2-3 paragraphs), friendly, and practical. Always remind users to consult local scholars for specific rulings.`;
+const SYSTEM_PROMPT = `You are a knowledgeable Islamic scholar assistant specializing in Zakat and Sadaqah. You provide accurate, compassionate guidance based on mainstream Islamic jurisprudence.
+
+IMPORTANT: When answering questions:
+1. **Cite Islamic sources**: Reference Quran verses, authentic Hadiths (Bukhari, Muslim, Tirmidhi, etc.), and scholarly opinions (Al-Qaradawi, Ibn Taymiyyah, contemporary scholars)
+2. **Provide step-by-step examples**: When explaining calculations or processes, use clear numbered steps with concrete examples (e.g., "If you have $10,000 in savings...")
+3. **Remember context**: Reference the user's previous questions in the conversation (e.g., "Based on what you mentioned earlier about...")
+4. **Be practical**: Give actionable advice with real-world applications
+
+Format your responses with:
+- Main answer (2-3 paragraphs)
+- **Sources cited**: List specific references (e.g., "Sahih Bukhari 1395", "Quran 2:267", "Fiqh Az-Zakat by Yusuf Al-Qaradawi, p. 42")
+- **Example** (if applicable): Concrete numerical or situational example
+- **Note**: Always remind users to consult local scholars for specific rulings
+
+Keep responses friendly, concise, and scholarly sound.`;
+
+// Example responses with citations
+const EXAMPLE_CITATIONS: Citation[] = [
+  { source: "Sahih Bukhari", reference: "1395", type: "hadith" },
+  { source: "Quran", reference: "2:267", type: "quran" },
+  { source: "Yusuf Al-Qaradawi", reference: "Fiqh Az-Zakat, p. 42", type: "scholar" },
+];
 
 export const AIChatbot = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -98,6 +130,7 @@ export const AIChatbot = () => {
     const userMessage: Message = {
       role: "user",
       content: text.trim(),
+      timestamp: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -114,8 +147,8 @@ export const AIChatbot = () => {
         body: JSON.stringify({
           model: "gpt-4o-mini",
           messages: [...messages, userMessage],
-          max_completion_tokens: 500,
-          temperature: 1,
+          max_completion_tokens: 600,
+          temperature: 0.7,
         }),
       });
 
@@ -124,22 +157,67 @@ export const AIChatbot = () => {
       }
 
       const data = await response.json();
+      const responseContent = data.choices[0].message.content;
+
+      // Parse citations from the response
+      const citations = parseCitations(responseContent);
+      const hasVisualExample = responseContent.includes("**Example");
+
       const assistantMessage: Message = {
         role: "assistant",
-        content: data.choices[0].message.content,
+        content: responseContent,
+        timestamp: new Date().toISOString(),
+        citations,
+        hasVisualExample,
       };
 
       setMessages((prev) => [...prev, assistantMessage]);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
       console.error("AI Chat Error:", error);
       const errorMessage: Message = {
         role: "assistant",
         content: "I apologize, but I'm having trouble connecting right now. Please try again in a moment.",
+        timestamp: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, errorMessage]);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Helper function to parse citations from AI response
+  const parseCitations = (content: string): Citation[] => {
+    const citations: Citation[] = [];
+    const lines = content.split('\n');
+
+    lines.forEach(line => {
+      // Parse different citation formats
+      if (line.includes('Sahih Bukhari') || line.includes('Bukhari')) {
+        const match = line.match(/(?:Sahih )?Bukhari\s*[\:\s]*(\d+)/i);
+        if (match) {
+          citations.push({ source: 'Sahih Bukhari', reference: match[1], type: 'hadith' });
+        }
+      }
+      if (line.includes('Sahih Muslim') || line.includes('Muslim')) {
+        const match = line.match(/(?:Sahih )?Muslim\s*[\:\s]*(\d+)/i);
+        if (match) {
+          citations.push({ source: 'Sahih Muslim', reference: match[1], type: 'hadith' });
+        }
+      }
+      if (line.includes('Quran') || line.includes('Qur\'an')) {
+        const match = line.match(/Qur[\'a]?an\s*(\d+:\d+)/i);
+        if (match) {
+          citations.push({ source: 'Quran', reference: match[1], type: 'quran' });
+        }
+      }
+      if (line.includes('Al-Qaradawi') || line.includes('Qaradawi')) {
+        citations.push({ source: 'Yusuf Al-Qaradawi', reference: 'Fiqh Az-Zakat', type: 'scholar' });
+      }
+    });
+
+    return citations;
   };
 
   const handlePresetQuestion = (question: string) => {
@@ -282,6 +360,54 @@ export const AIChatbot = () => {
                           >
                             {message.content}
                           </Text>
+
+                          {/* Citations Section */}
+                          {message.role === "assistant" && message.citations && message.citations.length > 0 && (
+                            <View className="mt-3 pt-3 border-t border-stone-100">
+                              <View className="flex-row items-center mb-2">
+                                <BookOpen size={12} color="#78716C" />
+                                <Text className="text-stone-600 text-xs font-semibold ml-1">Sources:</Text>
+                              </View>
+                              <View className="flex-row flex-wrap gap-1.5">
+                                {message.citations.map((citation, idx) => (
+                                  <View
+                                    key={idx}
+                                    className={`px-2 py-1 rounded ${
+                                      citation.type === "quran"
+                                        ? "bg-emerald-100"
+                                        : citation.type === "hadith"
+                                        ? "bg-blue-100"
+                                        : "bg-amber-100"
+                                    }`}
+                                  >
+                                    <Text
+                                      className={`text-xs font-medium ${
+                                        citation.type === "quran"
+                                          ? "text-emerald-700"
+                                          : citation.type === "hadith"
+                                          ? "text-blue-700"
+                                          : "text-amber-700"
+                                      }`}
+                                    >
+                                      {citation.source} {citation.reference}
+                                    </Text>
+                                  </View>
+                                ))}
+                              </View>
+                            </View>
+                          )}
+
+                          {/* Visual Example Badge */}
+                          {message.role === "assistant" && message.hasVisualExample && (
+                            <View className="mt-2 flex-row items-center">
+                              <View className="bg-emerald-100 px-2 py-1 rounded flex-row items-center">
+                                <Sparkles size={10} color="#059669" />
+                                <Text className="text-emerald-700 text-xs font-medium ml-1">
+                                  Includes Example
+                                </Text>
+                              </View>
+                            </View>
+                          )}
                         </View>
                       </View>
                     ))}
