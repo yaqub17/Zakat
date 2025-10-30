@@ -7,6 +7,8 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  Modal,
+  Switch,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -19,8 +21,13 @@ import {
   Settings,
   CheckCircle2,
   ArrowRight,
+  HelpCircle,
+  PieChart,
+  Save,
+  Repeat,
 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import * as Haptics from "expo-haptics";
 
 import { api } from "@/lib/api";
 import type { BottomTabScreenProps } from "@/navigation/types";
@@ -30,10 +37,14 @@ import type {
   CreateAssetRequest,
   CalculateZakatResponse,
   AssetType,
+  CreateGoalRequest,
+  CreateGoalResponse,
 } from "@/shared/contracts";
 import { AIChatbot } from "@/components/AIChatbot";
 import { FAB } from "@/components/FAB";
 import { Accordion } from "@/components/Accordion";
+import { DebtForm } from "@/components/DebtForm";
+import { ZakatBreakdownChart } from "@/components/ZakatBreakdownChart";
 
 type Props = BottomTabScreenProps<"ZakatTab">;
 
@@ -53,6 +64,8 @@ const ZakatScreen = ({ navigation }: Props) => {
 
   const [showAddAsset, setShowAddAsset] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
+  const [showDebtForm, setShowDebtForm] = useState(false);
+  const [showCurrencyConverter, setShowCurrencyConverter] = useState(false);
   const [newAsset, setNewAsset] = useState<Partial<CreateAssetRequest>>({
     type: "cash",
     label: "",
@@ -64,6 +77,7 @@ const ZakatScreen = ({ navigation }: Props) => {
   const [liabilities, setLiabilities] = useState("0");
   const [calculationResult, setCalculationResult] = useState<CalculateZakatResponse | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [isSavingGoal, setIsSavingGoal] = useState(false);
 
   // Fetch user assets
   const { data: assets, isLoading: assetsLoading } = useQuery({
@@ -116,6 +130,27 @@ const ZakatScreen = ({ navigation }: Props) => {
     },
   });
 
+  // Create Goal mutation
+  const createGoalMutation = useMutation({
+    mutationFn: (goal: CreateGoalRequest) =>
+      api.post<CreateGoalResponse>("/api/goals", goal),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["goals"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(
+        "Goal Created",
+        "Your annual Zakat goal has been created successfully!",
+        [{ text: "OK" }]
+      );
+      setIsSavingGoal(false);
+    },
+    onError: (error: any) => {
+      Alert.alert("Error", error.message || "Failed to create goal");
+      setIsSavingGoal(false);
+    },
+  });
+
   const handleAddAsset = () => {
     if (!newAsset.label) {
       Alert.alert("Missing Information", "Please enter a name for this asset");
@@ -137,6 +172,41 @@ const ZakatScreen = ({ navigation }: Props) => {
 
     const liabilitiesNow = parseFloat(liabilities) || 0;
     calculateMutation.mutate(liabilitiesNow);
+  };
+
+  const handleSaveAsGoal = () => {
+    if (!calculationResult || !calculationResult.isEligible) {
+      Alert.alert(
+        "Cannot Create Goal",
+        "You can only create a Zakat goal if your wealth has reached nisab threshold."
+      );
+      return;
+    }
+
+    setIsSavingGoal(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    // Calculate dates
+    const today = new Date();
+    const nextYear = new Date(today);
+    nextYear.setFullYear(today.getFullYear() + 1);
+
+    const goalData: CreateGoalRequest = {
+      name: "Annual Zakat Obligation",
+      type: "zakat",
+      period: "annual",
+      startDate: today.toISOString(),
+      endDate: nextYear.toISOString(),
+      targetAmt: calculationResult.zakatDue,
+      currency: "USD",
+    };
+
+    createGoalMutation.mutate(goalData);
+  };
+
+  const handleDebtFormSuccess = (newDebtAmount: number) => {
+    setLiabilities(newDebtAmount.toString());
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
   const formatCurrency = (amount: number) => {
@@ -408,7 +478,7 @@ const ZakatScreen = ({ navigation }: Props) => {
               <Text className="text-stone-600 text-sm mb-3">
                 Enter debts due now (within 1 month)
               </Text>
-              <View className="bg-stone-50 rounded-xl px-4 py-3 flex-row items-center">
+              <View className="bg-stone-50 rounded-xl px-4 py-3 flex-row items-center mb-3">
                 <Text className="text-stone-600 text-lg mr-2">$</Text>
                 <TextInput
                   value={liabilities}
@@ -420,6 +490,17 @@ const ZakatScreen = ({ navigation }: Props) => {
                   cursorColor="#059669"
                 />
               </View>
+              {/* Add Debt Button */}
+              <Pressable
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setShowDebtForm(true);
+                }}
+                className="flex-row items-center justify-center bg-red-50 border border-red-200 px-4 py-2.5 rounded-xl active:opacity-80"
+              >
+                <Plus size={16} color="#DC2626" />
+                <Text className="text-red-700 font-semibold ml-2">Add Debt</Text>
+              </Pressable>
             </View>
           </View>
         )}
@@ -529,17 +610,113 @@ const ZakatScreen = ({ navigation }: Props) => {
                 </View>
               )}
 
-              {/* Action Button */}
-              {calculationResult.remaining > 0 && (
-                <Pressable
-                  onPress={() => navigation.navigate("HomeTab")}
-                  className="bg-white mt-4 py-3 rounded-xl flex-row items-center justify-center active:opacity-80"
-                >
-                  <Text className="text-emerald-700 font-bold mr-2">Record Zakat Payment</Text>
-                  <ArrowRight size={18} color="#047857" />
-                </Pressable>
-              )}
+              {/* Action Buttons */}
+              <View className="gap-3 mt-4">
+                {calculationResult.remaining > 0 && (
+                  <Pressable
+                    onPress={() => navigation.navigate("HomeTab")}
+                    className="bg-white py-3 rounded-xl flex-row items-center justify-center active:opacity-80"
+                  >
+                    <Text className="text-emerald-700 font-bold mr-2">Record Zakat Payment</Text>
+                    <ArrowRight size={18} color="#047857" />
+                  </Pressable>
+                )}
+
+                {/* Save as Goal Button */}
+                {calculationResult.isEligible && (
+                  <Pressable
+                    onPress={handleSaveAsGoal}
+                    disabled={isSavingGoal}
+                    className="bg-white/20 border-2 border-white/40 py-3 rounded-xl flex-row items-center justify-center active:opacity-80"
+                  >
+                    {isSavingGoal ? (
+                      <ActivityIndicator color="#fff" />
+                    ) : (
+                      <>
+                        <Save size={18} color="#fff" />
+                        <Text className="text-white font-bold ml-2">Save as Annual Goal</Text>
+                      </>
+                    )}
+                  </Pressable>
+                )}
+              </View>
             </LinearGradient>
+          </View>
+        )}
+
+        {/* Asset Breakdown Chart */}
+        {calculationResult && calculationResult.breakdown && calculationResult.breakdown.length > 0 && (
+          <View className="mx-6 mb-4">
+            <ZakatBreakdownChart breakdown={calculationResult.breakdown} />
+          </View>
+        )}
+
+        {/* Currency Converter Toggle */}
+        {assets && assets.length > 0 && (
+          <View className="mx-6 mb-4">
+            <View className="bg-white rounded-2xl p-5 border border-stone-200">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-1 pr-4">
+                  <View className="flex-row items-center mb-1">
+                    <Repeat size={18} color="#059669" />
+                    <Text className="text-stone-800 font-semibold ml-2">Currency Converter</Text>
+                  </View>
+                  <Text className="text-stone-600 text-xs">
+                    Enable if your assets span multiple currencies
+                  </Text>
+                </View>
+                <Switch
+                  value={showCurrencyConverter}
+                  onValueChange={(value) => {
+                    setShowCurrencyConverter(value);
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }}
+                  trackColor={{ false: "#D6D3D1", true: "#6EE7B7" }}
+                  thumbColor={showCurrencyConverter ? "#059669" : "#F5F5F4"}
+                />
+              </View>
+              {showCurrencyConverter && (
+                <View className="mt-4 pt-4 border-t border-stone-200">
+                  <Text className="text-stone-500 text-xs mb-2">
+                    💡 Feature coming soon: Convert assets between USD, EUR, GBP, and more
+                  </Text>
+                  <View className="bg-amber-50 rounded-lg p-3 border border-amber-200">
+                    <Text className="text-amber-800 text-xs">
+                      Currently, all assets are calculated in USD. Multi-currency support will be
+                      available in the next update.
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
+
+        {/* AI Helper Button */}
+        {assets && assets.length > 0 && (
+          <View className="mx-6 mb-4">
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                setShowAssistant(true);
+              }}
+              className="bg-gradient-to-r from-emerald-50 to-blue-50 rounded-2xl p-5 border-2 border-emerald-200 active:opacity-80"
+            >
+              <View className="flex-row items-center">
+                <View className="bg-emerald-600 rounded-full p-3 mr-4">
+                  <HelpCircle size={24} color="#fff" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-stone-800 font-bold text-base mb-1">
+                    Need Help Calculating?
+                  </Text>
+                  <Text className="text-stone-600 text-sm">
+                    Ask our Zakat Assistant for guidance
+                  </Text>
+                </View>
+                <ArrowRight size={20} color="#059669" />
+              </View>
+            </Pressable>
           </View>
         )}
 
@@ -607,6 +784,19 @@ const ZakatScreen = ({ navigation }: Props) => {
 
       {/* AI Chatbot */}
       {showAssistant && <AIChatbot />}
+
+      {/* Debt Form Modal */}
+      <Modal
+        visible={showDebtForm}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <DebtForm
+          currentDebts={parseFloat(liabilities) || 0}
+          onClose={() => setShowDebtForm(false)}
+          onSuccess={handleDebtFormSuccess}
+        />
+      </Modal>
     </View>
   );
 };

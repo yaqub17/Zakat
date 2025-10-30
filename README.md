@@ -23,6 +23,12 @@ Zakatify helps Muslims manage their charitable giving by:
   - Receivables
   - Automatic nisab calculation (Gold or Silver benchmark)
   - Asset management with AssetForm component
+  - **NEW: Visual asset breakdown chart** - Ring/donut chart showing proportions of each asset type
+  - **NEW: Debt tracking** - Add immediate debts (within 1 month) with dedicated DebtForm
+  - **NEW: "+ Add Debt" button** - Quick access to add liabilities
+  - **NEW: Save as Annual Goal** - Automatically create Zakat goal from calculation results
+  - **NEW: Currency converter toggle** - Placeholder for multi-currency support (coming soon)
+  - **NEW: AI Helper button** - Direct access to Zakat Assistant for calculation guidance
 
 - **Donation Tracking**: Record and manage all charitable giving
   - Categorize by type (Zakat, Sadaqah, Zakat al-Fitr, etc.)
@@ -172,16 +178,20 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   ├── AddDonationModalScreen.tsx   # Add/record donations
 │   │   ├── ZakatScreen.tsx              # Zakat calculator
 │   │   └── ProfileScreen.tsx            # User profile & settings
-│   ├── components/
-│   │   ├── FAB.tsx                      # Floating Action Button with speed dial
-│   │   ├── Card.tsx                     # Reusable card component
-│   │   ├── Section.tsx                  # Section header component
-│   │   ├── Empty.tsx                    # Empty state component
-│   │   ├── ProgressBar.tsx              # Progress bar with gradient
-│   │   ├── AssetForm.tsx                # Add/edit asset form
-│   │   ├── GoalForm.tsx                 # Create goal form
-│   │   ├── AIChatbot.tsx                # AI assistant with presets
-│   │   └── WelcomeVideo.tsx             # Welcome video player
+│   │   ├── components/
+│   │   │   ├── FAB.tsx                      # Floating Action Button with speed dial
+│   │   │   ├── Card.tsx                     # Reusable card component
+│   │   │   ├── Section.tsx                  # Section header component
+│   │   │   ├── Empty.tsx                    # Empty state component
+│   │   │   ├── ProgressBar.tsx              # Progress bar with gradient
+│   │   │   ├── AssetForm.tsx                # Add/edit asset form
+│   │   │   ├── GoalForm.tsx                 # Create goal form
+│   │   │   ├── DebtForm.tsx                 # Add immediate debts form
+│   │   │   ├── ZakatBreakdownChart.tsx      # Ring chart for asset breakdown
+│   │   │   ├── HadithBanner.tsx             # Rotating hadith quotes
+│   │   │   ├── Accordion.tsx                # Collapsible info sections
+│   │   │   ├── AIChatbot.tsx                # AI assistant with presets
+│   │   │   └── WelcomeVideo.tsx             # Welcome video player
 │   ├── navigation/
 │   │   ├── RootNavigator.tsx            # App navigation structure
 │   │   └── types.ts                     # Navigation type definitions
@@ -247,6 +257,14 @@ All new components follow the design philosophy with emerald green accents and s
   - Prefill support for Zakat calculator integration
   - Info boxes explaining each period type
 
+- **DebtForm**: Immediate debt tracking (NEW)
+  - 6 debt categories (Credit Card, Loan, Rent, Bills, Medical, Other)
+  - Amount input with current debt display
+  - Due date and notes fields
+  - Visual preview of new total debts
+  - Educational info about what debts to include
+  - Red accent colors for clarity
+
 ### 🎁 Feature Enhancement Components
 
 - **HadithBanner**: Rotating Islamic wisdom
@@ -261,6 +279,14 @@ All new components follow the design philosophy with emerald green accents and s
   - Perfect for "How it works" sections
   - Rotating chevron icon
 
+- **ZakatBreakdownChart**: Visual asset distribution (NEW)
+  - Ring/donut chart using react-native-svg
+  - Color-coded asset types with legend
+  - Percentage and dollar value display
+  - Automatic grouping by asset type
+  - Shows only zakatable assets
+  - Total value displayed in center
+
 ### 🎯 Enhanced User Experience
 
 - **Tab Navigation**: Active tabs now show filled icons, bold labels, and increased height
@@ -270,6 +296,11 @@ All new components follow the design philosophy with emerald green accents and s
 - **Collapsible Info**: "How Zakat is Calculated" now uses accordion (saves space)
 - **Improved Typography**: Better hierarchy with semibold labels and clear spacing
 - **Hadith Motivation**: Rotating authentic hadiths on Dashboard for spiritual inspiration
+- **NEW: Asset Breakdown Visualization**: Ring chart showing zakatable asset distribution
+- **NEW: Debt Management**: "+ Add Debt" button with dedicated form for liabilities
+- **NEW: Save Calculation as Goal**: One-tap creation of annual Zakat goal from results
+- **NEW: Currency Converter UI**: Toggle switch (implementation coming in future update)
+- **NEW: AI Helper Integration**: Prominent "Need Help?" button launches Zakat Assistant
 
 ## Zakat Calculation Logic
 
@@ -288,13 +319,15 @@ Potential features for v2:
 - [ ] Charity organization directory
 - [ ] Receipt photo upload and storage
 - [ ] Receipt scanning and OCR
-- [ ] Multi-currency support
+- [⏳] Multi-currency support (UI in place, conversion logic pending)
 - [ ] Family/household tracking
 - [ ] Export reports (PDF/CSV)
 - [ ] Push notifications for reminders
 - [ ] Social features (anonymous leaderboards)
 - [ ] Integration with banking APIs
 - [ ] Edit donation functionality
+- [ ] Edit asset functionality
+- [ ] Persistent debt tracking (currently session-based)
 
 ## Support
 
