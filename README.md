@@ -28,7 +28,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - Automatic nisab calculation (Gold or Silver benchmark)
   - Asset management with AssetForm component
   - **NEW: Reordered Asset Types** - Intuitive ordering: Cash → Investments & Stocks → Cryptocurrency → Business Inventory → Gold → Silver → Money Owed to You
-  - **NEW: Live Gold Price Fetching** - Automatic real-time gold price per gram (USD) when adding gold assets, fetched from gold price APIs with fallback support
+  - **NEW: Live Gold Price Fetching** - Automatic real-time gold price per gram (USD) when adding gold assets, fetched via backend API (metals.live) to avoid mobile network/CORS issues, with fallback support
   - **NEW: Visual asset breakdown chart** - Ring/donut chart showing proportions of each asset type, displayed prominently above the asset list for immediate visualization
   - **NEW: Debt tracking** - Add immediate debts (within 1 month) with dedicated DebtForm
   - **NEW: "+ Add Debt" button** - Quick access to add liabilities

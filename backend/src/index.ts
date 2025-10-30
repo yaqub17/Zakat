@@ -13,6 +13,7 @@ import { goalsRouter } from "./routes/goals";
 import { settingsRouter } from "./routes/settings";
 import { zakatRouter } from "./routes/zakat";
 import { dashboardRouter } from "./routes/dashboard";
+import { goldPriceRouter } from "./routes/goldprice";
 import { type AppType } from "./types";
 
 // AppType context adds user and session to the context, will be null if the user or session is null
@@ -64,6 +65,9 @@ app.route("/api/zakat", zakatRouter);
 
 console.log("📊 Mounting dashboard routes at /api/dashboard");
 app.route("/api/dashboard", dashboardRouter);
+
+console.log("🥇 Mounting gold price routes at /api/gold-price");
+app.route("/api/gold-price", goldPriceRouter);
 
 // Health check endpoint
 // Used by load balancers and monitoring tools to verify service is running

@@ -311,32 +311,14 @@ const ZakatScreen = ({ navigation }: Props) => {
         setGoldPriceError(null);
 
         try {
-          // Using Gold Price API (goldapi.io) - Free tier allows 100 requests/month
-          // Alternative: metals.live or goldprice.org
-          const response = await fetch("https://www.goldapi.io/api/XAU/USD", {
-            headers: {
-              "x-access-token": "goldapi-demo", // Demo key for testing
-              "Content-Type": "application/json",
-            },
-          });
+          // Fetch gold price from our backend (which calls metals.live API)
+          // This avoids CORS and network issues from mobile apps
+          const data = await api.get<{ pricePerGram: number; source: string; note?: string }>("/api/gold-price");
 
-          if (!response.ok) {
-            // Fallback to a simpler API if goldapi fails
-            const fallbackResponse = await fetch("https://api.metals.live/v1/spot/gold");
-            if (fallbackResponse.ok) {
-              const fallbackData = await fallbackResponse.json();
-              // metals.live returns price per troy ounce, convert to price per gram
-              // 1 troy ounce = 31.1035 grams
-              const pricePerGram = fallbackData.price / 31.1035;
-              setNewAsset({ ...newAsset, unitPrice: parseFloat(pricePerGram.toFixed(2)) });
-            } else {
-              throw new Error("Unable to fetch gold price");
-            }
-          } else {
-            const data = await response.json();
-            // goldapi returns price per troy ounce, convert to price per gram
-            const pricePerGram = data.price / 31.1035;
-            setNewAsset({ ...newAsset, unitPrice: parseFloat(pricePerGram.toFixed(2)) });
+          setNewAsset({ ...newAsset, unitPrice: data.pricePerGram });
+
+          if (data.source === "fallback" && data.note) {
+            setGoldPriceError(data.note);
           }
         } catch (error) {
           console.error("Error fetching gold price:", error);
