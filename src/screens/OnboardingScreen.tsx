@@ -113,15 +113,19 @@ const OnboardingScreen = ({ navigation }: Props) => {
 
   return (
     <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
+      >
         {/* Header */}
-        <View className="px-6 pt-6 pb-4">
-          <Text className="text-3xl font-bold text-emerald-800 mb-2">Welcome to Zakatify!</Text>
-          <Text className="text-stone-600">Let&apos;s get you started in 3 simple steps</Text>
+        <View className="px-6 pt-4 pb-3">
+          <Text className="text-2xl font-bold text-emerald-800 mb-1">Welcome to Zakatify!</Text>
+          <Text className="text-stone-600 text-sm">Let&apos;s get you started in 3 simple steps</Text>
         </View>
 
         {/* Progress Indicators */}
-        <View className="px-6 mb-8">
+        <View className="px-6 mb-6">
           <View className="flex-row items-center gap-2">
             {steps.map((step, index) => (
               <View
@@ -131,47 +135,55 @@ const OnboardingScreen = ({ navigation }: Props) => {
               />
             ))}
           </View>
-          <Text className="text-stone-500 text-sm mt-2">
+          <Text className="text-stone-500 text-xs mt-2 font-medium">
             Step {currentStep + 1} of {steps.length}
           </Text>
         </View>
 
         {/* Step Content */}
-        <View className="px-6 mb-8">
+        <View className="px-5 mb-6">
           <LinearGradient
             colors={currentStepData.gradient}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            className="rounded-3xl p-8"
             style={{
+              borderRadius: 24,
+              padding: 24,
               shadowColor: "#000",
-              shadowOffset: { width: 0, height: 8 },
+              shadowOffset: { width: 0, height: 4 },
               shadowOpacity: 0.15,
               shadowRadius: 12,
-              elevation: 8,
+              elevation: 6,
             }}
           >
-            <View className="items-center mb-6">
-              <View className="bg-white/20 rounded-full p-6 mb-4">
-                <Icon size={48} color="#fff" strokeWidth={2} />
+            <View className="items-center mb-5">
+              <View className="bg-white/20 rounded-full p-5 mb-4">
+                <Icon size={40} color="#fff" strokeWidth={2} />
               </View>
-              <Text className="text-white text-2xl font-bold text-center mb-2">
+              <Text className="text-white text-xl font-bold text-center mb-1.5">
                 {currentStepData.title}
               </Text>
-              <Text className="text-white/80 text-center">{currentStepData.subtitle}</Text>
+              <Text className="text-white/80 text-sm text-center">{currentStepData.subtitle}</Text>
             </View>
 
-            <View className="bg-white/20 rounded-2xl p-6 mb-6">
-              <Text className="text-white text-center leading-6">{currentStepData.description}</Text>
+            <View className="bg-white/20 rounded-2xl p-5 mb-5">
+              <Text className="text-white text-center leading-6 text-sm">{currentStepData.description}</Text>
             </View>
 
-            <View className="space-y-3">
+            <View className="gap-3">
               <Pressable
                 onPress={handleNext}
-                className="bg-white py-4 rounded-xl flex-row items-center justify-center active:opacity-80"
+                className="bg-white py-3.5 rounded-2xl flex-row items-center justify-center active:opacity-80"
+                style={{
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.1,
+                  shadowRadius: 4,
+                  elevation: 3,
+                }}
               >
                 <Text
-                  className="font-bold text-lg mr-2"
+                  className="font-bold text-base mr-2"
                   style={{ color: currentStepData.color }}
                 >
                   {currentStepData.action}
@@ -188,7 +200,7 @@ const OnboardingScreen = ({ navigation }: Props) => {
                   onPress={handleSkip}
                   className="py-3 rounded-xl items-center active:opacity-70"
                 >
-                  <Text className="text-white/80 font-medium">Skip for now</Text>
+                  <Text className="text-white/80 font-medium text-sm">Skip for now</Text>
                 </Pressable>
               )}
             </View>
@@ -196,37 +208,37 @@ const OnboardingScreen = ({ navigation }: Props) => {
         </View>
 
         {/* Feature Preview */}
-        <View className="px-6 mb-8">
-          <Text className="text-stone-800 font-bold text-lg mb-4">What you can do with Zakatify:</Text>
+        <View className="px-6 mb-4">
+          <Text className="text-stone-800 font-bold text-base mb-3">What you can do with Zakatify:</Text>
 
-          <View className="space-y-3">
-            <View className="bg-white rounded-xl p-4 border border-stone-200 flex-row items-center">
-              <View className="bg-emerald-100 rounded-lg p-3 mr-4">
-                <Target size={24} color="#059669" />
+          <View className="gap-3">
+            <View className="bg-white rounded-xl p-3.5 border border-stone-200 flex-row items-center">
+              <View className="bg-emerald-100 rounded-xl p-2.5 mr-3">
+                <Target size={20} color="#059669" />
               </View>
               <View className="flex-1">
-                <Text className="text-stone-800 font-semibold">Calculate Zakat</Text>
-                <Text className="text-stone-500 text-sm">Based on nisab thresholds</Text>
+                <Text className="text-stone-800 font-semibold text-sm">Calculate Zakat</Text>
+                <Text className="text-stone-500 text-xs">Based on nisab thresholds</Text>
               </View>
             </View>
 
-            <View className="bg-white rounded-xl p-4 border border-stone-200 flex-row items-center">
-              <View className="bg-amber-100 rounded-lg p-3 mr-4">
-                <TrendingUp size={24} color="#F59E0B" />
+            <View className="bg-white rounded-xl p-3.5 border border-stone-200 flex-row items-center">
+              <View className="bg-amber-100 rounded-xl p-2.5 mr-3">
+                <TrendingUp size={20} color="#F59E0B" />
               </View>
               <View className="flex-1">
-                <Text className="text-stone-800 font-semibold">Track Donations</Text>
-                <Text className="text-stone-500 text-sm">Zakat and Sadaqah history</Text>
+                <Text className="text-stone-800 font-semibold text-sm">Track Donations</Text>
+                <Text className="text-stone-500 text-xs">Zakat and Sadaqah history</Text>
               </View>
             </View>
 
-            <View className="bg-white rounded-xl p-4 border border-stone-200 flex-row items-center">
-              <View className="bg-blue-100 rounded-lg p-3 mr-4">
-                <Wallet size={24} color="#0EA5E9" />
+            <View className="bg-white rounded-xl p-3.5 border border-stone-200 flex-row items-center">
+              <View className="bg-blue-100 rounded-xl p-2.5 mr-3">
+                <Wallet size={20} color="#0EA5E9" />
               </View>
               <View className="flex-1">
-                <Text className="text-stone-800 font-semibold">Manage Assets</Text>
-                <Text className="text-stone-500 text-sm">Cash, gold, investments & more</Text>
+                <Text className="text-stone-800 font-semibold text-sm">Manage Assets</Text>
+                <Text className="text-stone-500 text-xs">Cash, gold, investments & more</Text>
               </View>
             </View>
           </View>
