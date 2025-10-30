@@ -116,6 +116,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - Emerald green branding throughout
 
 - **Profile & Settings**: Comprehensive preference management
+  - **Account Management** - View signed-in user email and logout functionality with confirmation
   - **Annual Zakat Reminder Toggle** - Enable/disable Zakat due date notifications
   - **Calendar Type Selection** - Choose between Hijri (Islamic lunar) or Gregorian calendar for reminders
   - **Privacy Mode** - Toggle between public impact stats or private donation amounts

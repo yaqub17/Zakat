@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Text, View, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChevronLeft, Bell, Eye, EyeOff, Calendar, Download, Users } from "lucide-react-native";
+import { ChevronLeft, Bell, Eye, EyeOff, Calendar, Download, Users, LogOut, User } from "lucide-react-native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import * as FileSystem from "expo-file-system";
@@ -9,6 +9,7 @@ import * as Sharing from "expo-sharing";
 
 import type { RootStackScreenProps } from "@/navigation/types";
 import { api } from "@/lib/api";
+import { authClient } from "@/lib/authClient";
 import type { GetSettingsResponse, GetDonationsResponse } from "@/shared/contracts";
 
 type Props = RootStackScreenProps<"SettingsScreen">;
@@ -17,6 +18,10 @@ const SettingsScreen = ({ navigation }: Props) => {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [isExporting, setIsExporting] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // Get current user session
+  const { data: session } = authClient.useSession();
 
   // Fetch settings
   const { data: settings, isLoading } = useQuery<GetSettingsResponse>({
@@ -87,6 +92,45 @@ const SettingsScreen = ({ navigation }: Props) => {
     );
   };
 
+  const handleLogout = async () => {
+    Alert.alert(
+      "Log Out",
+      "Are you sure you want to log out? You'll need to sign in again to access your data.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Log Out",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              setIsLoggingOut(true);
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+              await authClient.signOut();
+
+              // Clear all cached data
+              queryClient.clear();
+
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+
+              // Navigate back to the main screen
+              navigation.goBack();
+            } catch (error) {
+              console.error("Logout error:", error);
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+              Alert.alert("Error", "Failed to log out. Please try again.");
+            } finally {
+              setIsLoggingOut(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   if (isLoading || !settings) {
     return (
       <View className="flex-1 bg-stone-50 items-center justify-center">
@@ -116,6 +160,45 @@ const SettingsScreen = ({ navigation }: Props) => {
         contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* Account Section */}
+        {session?.user && (
+          <View className="px-6 py-4">
+            <Text className="text-lg font-semibold text-stone-800 mb-3">Account</Text>
+
+            <View className="bg-white rounded-xl border border-stone-200 mb-3">
+              <View className="p-4 border-b border-stone-100">
+                <View className="flex-row items-center">
+                  <View className="w-12 h-12 rounded-full bg-emerald-100 items-center justify-center">
+                    <User size={24} color="#059669" />
+                  </View>
+                  <View className="ml-3 flex-1">
+                    <Text className="text-stone-800 font-semibold">{session.user.email}</Text>
+                    <Text className="text-stone-500 text-sm">Signed in</Text>
+                  </View>
+                </View>
+              </View>
+
+              <Pressable
+                onPress={handleLogout}
+                disabled={isLoggingOut}
+                className="flex-row items-center justify-between p-4 active:bg-stone-50"
+              >
+                <View className="flex-row items-center flex-1">
+                  <LogOut size={20} color="#DC2626" />
+                  <Text className="ml-3 text-red-600 font-medium">Log Out</Text>
+                </View>
+                {isLoggingOut && <ActivityIndicator size="small" color="#DC2626" />}
+              </Pressable>
+            </View>
+
+            <View className="bg-amber-50 rounded-xl p-3 border border-amber-200">
+              <Text className="text-amber-800 text-xs">
+                💡 <Text className="font-semibold">Note:</Text> Logging out will clear your local session. Your data is safely stored and will be available when you sign back in.
+              </Text>
+            </View>
+          </View>
+        )}
+
         {/* Zakat Reminder Section */}
         <View className="px-6 py-4">
           <Text className="text-lg font-semibold text-stone-800 mb-3">Zakat Reminders</Text>
