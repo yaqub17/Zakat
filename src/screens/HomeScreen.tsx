@@ -279,21 +279,37 @@ const HomeScreen = ({ navigation }: Props) => {
                   Linking.openURL('https://www.islamic-relief.org/');
                 });
               }}
-              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"
               style={{
                 width: 140,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
+                shadowColor: "#059669",
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.15,
+                shadowRadius: 6,
+                elevation: 3,
               }}
             >
-              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
-                <ExternalLink size={20} color="#059669" />
-              </View>
+              <LinearGradient
+                colors={['#059669', '#047857']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <Text className="text-white font-bold text-xl">IR</Text>
+              </LinearGradient>
               <Text className="text-stone-800 font-semibold text-sm mb-1">Islamic Relief</Text>
-              <Text className="text-stone-500 text-xs">Global charity</Text>
+              <Text className="text-stone-500 text-xs mb-2">Global charity</Text>
+              <View className="flex-row items-center">
+                <ExternalLink size={12} color="#059669" />
+                <Text className="text-emerald-600 text-xs ml-1 font-medium">Visit site</Text>
+              </View>
             </Pressable>
 
             <Pressable
@@ -302,21 +318,37 @@ const HomeScreen = ({ navigation }: Props) => {
                   Linking.openURL('https://www.hidaya.org/');
                 });
               }}
-              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"
               style={{
                 width: 140,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
+                shadowColor: "#3B82F6",
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.15,
+                shadowRadius: 6,
+                elevation: 3,
               }}
             >
-              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
-                <ExternalLink size={20} color="#059669" />
-              </View>
+              <LinearGradient
+                colors={['#3B82F6', '#2563EB']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <Text className="text-white font-bold text-xl">HF</Text>
+              </LinearGradient>
               <Text className="text-stone-800 font-semibold text-sm mb-1">Hidayah Foundation</Text>
-              <Text className="text-stone-500 text-xs">Education focus</Text>
+              <Text className="text-stone-500 text-xs mb-2">Education focus</Text>
+              <View className="flex-row items-center">
+                <ExternalLink size={12} color="#3B82F6" />
+                <Text className="text-blue-500 text-xs ml-1 font-medium">Visit site</Text>
+              </View>
             </Pressable>
 
             <Pressable
@@ -325,21 +357,37 @@ const HomeScreen = ({ navigation }: Props) => {
                   Linking.openURL('https://mytennights.org/');
                 });
               }}
-              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"
               style={{
                 width: 140,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
+                shadowColor: "#8B5CF6",
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.15,
+                shadowRadius: 6,
+                elevation: 3,
               }}
             >
-              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
-                <ExternalLink size={20} color="#059669" />
-              </View>
+              <LinearGradient
+                colors={['#8B5CF6', '#7C3AED']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <Text className="text-white font-bold text-xl">M10</Text>
+              </LinearGradient>
               <Text className="text-stone-800 font-semibold text-sm mb-1">MyTenNights</Text>
-              <Text className="text-stone-500 text-xs">Ramadan giving</Text>
+              <Text className="text-stone-500 text-xs mb-2">Ramadan giving</Text>
+              <View className="flex-row items-center">
+                <ExternalLink size={12} color="#8B5CF6" />
+                <Text className="text-violet-500 text-xs ml-1 font-medium">Visit site</Text>
+              </View>
             </Pressable>
 
             <Pressable
@@ -348,21 +396,37 @@ const HomeScreen = ({ navigation }: Props) => {
                   Linking.openURL('https://www.zakat.org/');
                 });
               }}
-              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"
               style={{
                 width: 140,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
+                shadowColor: "#F59E0B",
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.15,
+                shadowRadius: 6,
+                elevation: 3,
               }}
             >
-              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
-                <ExternalLink size={20} color="#059669" />
-              </View>
+              <LinearGradient
+                colors={['#F59E0B', '#D97706']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <Text className="text-white font-bold text-xl">ZF</Text>
+              </LinearGradient>
               <Text className="text-stone-800 font-semibold text-sm mb-1">Zakat Foundation</Text>
-              <Text className="text-stone-500 text-xs">America-based</Text>
+              <Text className="text-stone-500 text-xs mb-2">America-based</Text>
+              <View className="flex-row items-center">
+                <ExternalLink size={12} color="#F59E0B" />
+                <Text className="text-amber-500 text-xs ml-1 font-medium">Visit site</Text>
+              </View>
             </Pressable>
 
             <Pressable
@@ -371,21 +435,37 @@ const HomeScreen = ({ navigation }: Props) => {
                   Linking.openURL('https://www.mgrelief.org/');
                 });
               }}
-              className="bg-white rounded-xl p-4 border border-stone-200 active:opacity-70"
+              className="bg-white rounded-2xl p-4 border border-stone-200 active:opacity-70"
               style={{
                 width: 140,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
+                shadowColor: "#10B981",
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.15,
+                shadowRadius: 6,
+                elevation: 3,
               }}
             >
-              <View className="bg-emerald-100 w-10 h-10 rounded-full items-center justify-center mb-3">
-                <ExternalLink size={20} color="#059669" />
-              </View>
+              <LinearGradient
+                colors={['#10B981', '#059669']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: 16,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <Text className="text-white font-bold text-xl">MGR</Text>
+              </LinearGradient>
               <Text className="text-stone-800 font-semibold text-sm mb-1">Muslim Global Relief</Text>
-              <Text className="text-stone-500 text-xs">Crisis relief</Text>
+              <Text className="text-stone-500 text-xs mb-2">Crisis relief</Text>
+              <View className="flex-row items-center">
+                <ExternalLink size={12} color="#10B981" />
+                <Text className="text-emerald-500 text-xs ml-1 font-medium">Visit site</Text>
+              </View>
             </Pressable>
           </ScrollView>
         </View>
