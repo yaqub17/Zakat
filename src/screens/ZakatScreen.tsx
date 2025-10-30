@@ -9,9 +9,11 @@ import {
   Alert,
   Modal,
   Switch,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import {
   Calculator,
   Plus,
@@ -25,6 +27,8 @@ import {
   PieChart,
   Save,
   Repeat,
+  X,
+  Calendar,
 } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
@@ -39,6 +43,7 @@ import type {
   AssetType,
   CreateGoalRequest,
   CreateGoalResponse,
+  CreateDonationRequest,
 } from "@/shared/contracts";
 import { AIChatbot } from "@/components/AIChatbot";
 import { FAB } from "@/components/FAB";
@@ -66,6 +71,7 @@ const ZakatScreen = ({ navigation }: Props) => {
   const [showAssistant, setShowAssistant] = useState(false);
   const [showDebtForm, setShowDebtForm] = useState(false);
   const [showCurrencyConverter, setShowCurrencyConverter] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [newAsset, setNewAsset] = useState<Partial<CreateAssetRequest>>({
     type: "cash",
     label: "",
@@ -78,6 +84,18 @@ const ZakatScreen = ({ navigation }: Props) => {
   const [calculationResult, setCalculationResult] = useState<CalculateZakatResponse | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [isSavingGoal, setIsSavingGoal] = useState(false);
+  const [paymentDonation, setPaymentDonation] = useState<Partial<CreateDonationRequest>>({
+    type: "zakat",
+    title: "",
+    amount: 0,
+    currency: "USD",
+    paidAt: new Date().toISOString(),
+    recipient: "",
+    category: "general",
+    notes: "",
+    isVerifiedZakat: true,
+  });
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   // Fetch user assets
   const { data: assets, isLoading: assetsLoading } = useQuery({
@@ -151,6 +169,37 @@ const ZakatScreen = ({ navigation }: Props) => {
     },
   });
 
+  // Create Donation mutation
+  const createDonationMutation = useMutation({
+    mutationFn: (data: CreateDonationRequest) => api.post("/api/donations", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["donations"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert(
+        "Payment Recorded",
+        "Your Zakat payment has been recorded successfully!",
+        [{ text: "OK" }]
+      );
+      setShowPaymentModal(false);
+      // Reset the form
+      setPaymentDonation({
+        type: "zakat",
+        title: "",
+        amount: 0,
+        currency: "USD",
+        paidAt: new Date().toISOString(),
+        recipient: "",
+        category: "general",
+        notes: "",
+        isVerifiedZakat: true,
+      });
+    },
+    onError: (error: any) => {
+      Alert.alert("Error", error.message || "Failed to record payment");
+    },
+  });
+
   const handleAddAsset = () => {
     if (!newAsset.label) {
       Alert.alert("Missing Information", "Please enter a name for this asset");
@@ -207,6 +256,49 @@ const ZakatScreen = ({ navigation }: Props) => {
   const handleDebtFormSuccess = (newDebtAmount: number) => {
     setLiabilities(newDebtAmount.toString());
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  };
+
+  const handleOpenPaymentModal = () => {
+    if (!calculationResult) return;
+
+    // Pre-fill the payment form with calculation data
+    setPaymentDonation({
+      type: "zakat",
+      title: "Zakat Payment",
+      amount: calculationResult.remaining,
+      currency: "USD",
+      paidAt: new Date().toISOString(),
+      recipient: "",
+      category: "general",
+      notes: `Zakat payment based on calculation: Zakatable wealth of ${formatCurrency(calculationResult.zakatableBase)}`,
+      isVerifiedZakat: true,
+    });
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setShowPaymentModal(true);
+  };
+
+  const handleSubmitPayment = () => {
+    if (!paymentDonation.title?.trim()) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      Alert.alert("Missing Information", "Please enter a title for this payment");
+      return;
+    }
+    if (!paymentDonation.amount || paymentDonation.amount <= 0) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      Alert.alert("Invalid Amount", "Please enter a valid amount");
+      return;
+    }
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    createDonationMutation.mutate(paymentDonation as CreateDonationRequest);
+  };
+
+  const handleDateChange = (event: any, selectedDate?: Date) => {
+    setShowDatePicker(Platform.OS === "ios");
+    if (selectedDate) {
+      setPaymentDonation({ ...paymentDonation, paidAt: selectedDate.toISOString() });
+    }
   };
 
   const formatCurrency = (amount: number) => {
@@ -618,7 +710,7 @@ const ZakatScreen = ({ navigation }: Props) => {
               <View className="gap-3 mt-4">
                 {calculationResult.remaining > 0 && (
                   <Pressable
-                    onPress={() => navigation.navigate("HomeTab")}
+                    onPress={handleOpenPaymentModal}
                     className="bg-white py-3 rounded-xl flex-row items-center justify-center active:opacity-80"
                   >
                     <Text className="text-emerald-700 font-bold mr-2">Record Zakat Payment</Text>
@@ -802,6 +894,135 @@ const ZakatScreen = ({ navigation }: Props) => {
           onClose={() => setShowDebtForm(false)}
           onSuccess={handleDebtFormSuccess}
         />
+      </Modal>
+
+      {/* Payment Modal */}
+      <Modal
+        visible={showPaymentModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
+          {/* Header */}
+          <View className="bg-white border-b border-stone-200 px-6 py-4 flex-row items-center justify-between">
+            <Text className="text-2xl font-bold text-emerald-800">Record Zakat Payment</Text>
+            <Pressable onPress={() => setShowPaymentModal(false)} className="p-2 active:opacity-50">
+              <X size={24} color="#78716C" />
+            </Pressable>
+          </View>
+
+          <ScrollView
+            className="flex-1 px-6 py-6"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: insets.bottom + 20 }}
+          >
+            {/* Title */}
+            <Text className="text-stone-800 font-semibold mb-2">Title</Text>
+            <TextInput
+              value={paymentDonation.title}
+              onChangeText={(text) => setPaymentDonation({ ...paymentDonation, title: text })}
+              placeholder="e.g., Annual Zakat Payment"
+              className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-6"
+              placeholderTextColor="#A8A29E"
+              cursorColor="#059669"
+            />
+
+            {/* Amount */}
+            <Text className="text-stone-800 font-semibold mb-2">Amount</Text>
+            <View className="bg-white rounded-xl px-4 py-3 border border-stone-200 flex-row items-center mb-6">
+              <Text className="text-stone-600 text-lg mr-2">$</Text>
+              <TextInput
+                value={paymentDonation.amount?.toString() || ""}
+                onChangeText={(text) => setPaymentDonation({ ...paymentDonation, amount: parseFloat(text) || 0 })}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+                className="flex-1 text-stone-800 text-lg"
+                placeholderTextColor="#A8A29E"
+                cursorColor="#059669"
+              />
+            </View>
+
+            {/* Date */}
+            <Text className="text-stone-800 font-semibold mb-2">Date</Text>
+            <Pressable
+              onPress={() => setShowDatePicker(true)}
+              className="bg-white rounded-xl px-4 py-3 border border-stone-200 flex-row items-center justify-between mb-6"
+            >
+              <Text className="text-stone-800">
+                {new Date(paymentDonation.paidAt || new Date()).toLocaleDateString("en-US", {
+                  month: "long",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </Text>
+              <Calendar size={20} color="#059669" />
+            </Pressable>
+
+            {showDatePicker && (
+              <DateTimePicker
+                value={new Date(paymentDonation.paidAt || new Date())}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={handleDateChange}
+                maximumDate={new Date()}
+              />
+            )}
+
+            {/* Recipient */}
+            <Text className="text-stone-800 font-semibold mb-2">Recipient (Optional)</Text>
+            <TextInput
+              value={paymentDonation.recipient}
+              onChangeText={(text) => setPaymentDonation({ ...paymentDonation, recipient: text })}
+              placeholder="e.g., Local Islamic Center"
+              className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-6"
+              placeholderTextColor="#A8A29E"
+              cursorColor="#059669"
+            />
+
+            {/* Notes */}
+            <Text className="text-stone-800 font-semibold mb-2">Notes (Optional)</Text>
+            <TextInput
+              value={paymentDonation.notes}
+              onChangeText={(text) => setPaymentDonation({ ...paymentDonation, notes: text })}
+              placeholder="Add any additional details..."
+              className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-6"
+              placeholderTextColor="#A8A29E"
+              cursorColor="#059669"
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+            />
+
+            {/* Info box */}
+            <View className="bg-emerald-50 rounded-xl p-4 border border-emerald-200 mb-6">
+              <Text className="text-emerald-800 text-sm">
+                This payment will be marked as verified Zakat and will count toward your annual obligation.
+              </Text>
+            </View>
+          </ScrollView>
+
+          {/* Submit Button */}
+          <View className="bg-white border-t border-stone-200 px-6 py-4">
+            <Pressable
+              onPress={handleSubmitPayment}
+              disabled={createDonationMutation.isPending}
+              className="bg-emerald-600 py-4 rounded-2xl active:opacity-80"
+              style={{
+                shadowColor: "#059669",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.3,
+                shadowRadius: 8,
+                elevation: 5,
+              }}
+            >
+              {createDonationMutation.isPending ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text className="text-white text-center font-bold text-lg">Record Payment</Text>
+              )}
+            </Pressable>
+          </View>
+        </View>
       </Modal>
     </View>
   );

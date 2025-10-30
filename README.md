@@ -33,6 +33,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - **NEW: Save as Annual Goal** - Automatically create Zakat goal from calculation results
   - **NEW: Currency converter toggle** - Placeholder for multi-currency support (coming soon)
   - **NEW: AI Helper button** - Direct access to Zakat Assistant for calculation guidance
+  - **NEW: Record Payment Modal** - After calculating Zakat, click "Record Zakat Payment" to open an inline modal pre-filled with your calculated amount, making it quick and easy to log your payment without leaving the calculator
 
 - **Donation Tracking**: Record and manage all charitable giving
   - Categorize by type (Zakat, Sadaqah, Zakat al-Fitr, etc.)
@@ -346,6 +347,7 @@ All new components follow the design philosophy with emerald green accents and s
 - **NEW: Save Calculation as Goal**: One-tap creation of annual Zakat goal from results
 - **NEW: Currency Converter UI**: Toggle switch (implementation coming in future update)
 - **NEW: AI Helper Integration**: Prominent "Need Help?" button launches Zakat Assistant
+- **NEW: Record Payment Modal**: Inline modal popup for recording Zakat payments directly after calculation, pre-filled with remaining amount and calculation details
 
 **Donations Screen Enhancements:**
 - **NEW: Sectioned Layout**: Zakat and Sadaqah donations grouped separately when viewing "All"
