@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { BottomTabScreenProps } from "@/navigation/types";
+import { AIChatbot } from "@/components/AIChatbot";
 
 type Props = BottomTabScreenProps<"DonationsTab">;
 
@@ -18,6 +19,7 @@ const DonationsScreen = ({ navigation, route }: Props) => {
       <View className="flex-1 items-center justify-center">
         <Text className="text-stone-500">Donations list coming soon</Text>
       </View>
+      <AIChatbot />
     </View>
   );
 };

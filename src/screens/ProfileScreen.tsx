@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LogOut, Settings } from "lucide-react-native";
 
 import type { BottomTabScreenProps } from "@/navigation/types";
+import { AIChatbot } from "@/components/AIChatbot";
 
 type Props = BottomTabScreenProps<"ProfileTab">;
 
@@ -31,6 +32,7 @@ const ProfileScreen = ({ navigation, route }: Props) => {
           <Text className="ml-3 text-red-600 font-medium">Sign Out</Text>
         </Pressable>
       </View>
+      <AIChatbot />
     </View>
   );
 };

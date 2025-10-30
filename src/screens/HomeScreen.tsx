@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "@/lib/api";
 import type { GetDashboardResponse } from "@/shared/contracts";
 import type { BottomTabScreenProps } from "@/navigation/types";
+import { AIChatbot } from "@/components/AIChatbot";
 
 type Props = BottomTabScreenProps<"HomeTab">;
 
@@ -305,6 +306,7 @@ const HomeScreen = ({ navigation }: Props) => {
           </Pressable>
         </View>
       </ScrollView>
+      <AIChatbot />
     </View>
   );
 };

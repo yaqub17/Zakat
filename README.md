@@ -39,6 +39,13 @@ The Zakat & Sadaqah Tracker helps Muslims manage their charitable giving by:
   - Recent donations list
   - Total impact statistics
 
+- **AI Zakat Assistant**: Get instant answers with GPT-powered chatbot
+  - Available on every screen via floating button
+  - 10 preset questions covering common Zakat and Sadaqah topics
+  - Smart, contextual responses based on Islamic jurisprudence
+  - Beautiful chat interface with conversation history
+  - Reminders to consult local scholars for specific rulings
+
 ## Tech Stack
 
 ### Frontend
@@ -125,6 +132,8 @@ Access the Prisma Studio interface through the CLOUD tab in the Vibecode app to 
 │   │   ├── DonationsScreen.tsx     # Donation history
 │   │   ├── ZakatScreen.tsx         # Zakat calculator
 │   │   └── ProfileScreen.tsx       # User profile & settings
+│   ├── components/
+│   │   └── AIChatbot.tsx           # AI assistant with presets
 │   ├── navigation/
 │   │   ├── RootNavigator.tsx       # App navigation structure
 │   │   └── types.ts                # Navigation type definitions

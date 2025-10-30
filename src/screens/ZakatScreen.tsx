@@ -31,6 +31,7 @@ import type {
   CalculateZakatResponse,
   AssetType,
 } from "@/shared/contracts";
+import { AIChatbot } from "@/components/AIChatbot";
 
 type Props = BottomTabScreenProps<"ZakatTab">;
 
@@ -552,6 +553,7 @@ const ZakatScreen = ({ navigation }: Props) => {
           </View>
         </View>
       </ScrollView>
+      <AIChatbot />
     </View>
   );
 };
