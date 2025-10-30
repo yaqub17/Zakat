@@ -1,23 +1,553 @@
-import React from "react";
-import { Text, View } from "react-native";
+import React, { useState } from "react";
+import {
+  Text,
+  View,
+  ScrollView,
+  Pressable,
+  TextInput,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Calculator,
+  Plus,
+  Trash2,
+  DollarSign,
+  TrendingUp,
+  Settings,
+  CheckCircle2,
+  ArrowRight,
+} from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
+import { api } from "@/lib/api";
 import type { BottomTabScreenProps } from "@/navigation/types";
+import type {
+  GetAssetsResponse,
+  GetSettingsResponse,
+  CreateAssetRequest,
+  CalculateZakatResponse,
+  AssetType,
+} from "@/shared/contracts";
 
 type Props = BottomTabScreenProps<"ZakatTab">;
 
-const ZakatScreen = ({ navigation, route }: Props) => {
+const ASSET_TYPES = [
+  { value: "cash", label: "Cash & Bank Accounts", icon: "💵" },
+  { value: "gold", label: "Gold", icon: "🥇", unit: "grams" },
+  { value: "silver", label: "Silver", icon: "🥈", unit: "grams" },
+  { value: "investments", label: "Investments & Stocks", icon: "📈" },
+  { value: "business", label: "Business Inventory", icon: "🏪" },
+  { value: "crypto", label: "Cryptocurrency", icon: "₿" },
+  { value: "receivables", label: "Money Owed to You", icon: "📝" },
+] as const;
+
+const ZakatScreen = ({ navigation }: Props) => {
   const insets = useSafeAreaInsets();
+  const queryClient = useQueryClient();
+
+  const [showAddAsset, setShowAddAsset] = useState(false);
+  const [newAsset, setNewAsset] = useState<Partial<CreateAssetRequest>>({
+    type: "cash",
+    label: "",
+    quantity: 0,
+    unitPrice: 1,
+    currency: "USD",
+    isZakatable: true,
+  });
+  const [liabilities, setLiabilities] = useState("0");
+  const [calculationResult, setCalculationResult] = useState<CalculateZakatResponse | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+
+  // Fetch user assets
+  const { data: assets, isLoading: assetsLoading } = useQuery({
+    queryKey: ["assets"],
+    queryFn: () => api.get<GetAssetsResponse>("/api/assets"),
+    retry: false,
+  });
+
+  // Fetch user settings
+  const { data: settings, isLoading: settingsLoading } = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => api.get<GetSettingsResponse>("/api/settings"),
+    retry: false,
+  });
+
+  // Add asset mutation
+  const addAssetMutation = useMutation({
+    mutationFn: (asset: CreateAssetRequest) => api.post("/api/assets", asset),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["assets"] });
+      setShowAddAsset(false);
+      setNewAsset({
+        type: "cash",
+        label: "",
+        quantity: 0,
+        unitPrice: 1,
+        currency: "USD",
+        isZakatable: true,
+      });
+    },
+  });
+
+  // Delete asset mutation
+  const deleteAssetMutation = useMutation({
+    mutationFn: (assetId: string) => api.delete(`/api/assets/${assetId}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["assets"] });
+    },
+  });
+
+  // Calculate Zakat mutation
+  const calculateMutation = useMutation({
+    mutationFn: (liabilitiesNow: number) =>
+      api.post<CalculateZakatResponse>("/api/zakat/calculate", { liabilitiesNow }),
+    onSuccess: (data) => {
+      setCalculationResult(data);
+    },
+    onError: (error: any) => {
+      Alert.alert("Calculation Error", error.message);
+    },
+  });
+
+  const handleAddAsset = () => {
+    if (!newAsset.label) {
+      Alert.alert("Missing Information", "Please enter a name for this asset");
+      return;
+    }
+    if (!newAsset.quantity || newAsset.quantity <= 0) {
+      Alert.alert("Invalid Amount", "Please enter a valid amount");
+      return;
+    }
+
+    addAssetMutation.mutate(newAsset as CreateAssetRequest);
+  };
+
+  const handleCalculate = () => {
+    if (!assets || assets.length === 0) {
+      Alert.alert("No Assets", "Please add at least one asset to calculate Zakat");
+      return;
+    }
+
+    const liabilitiesNow = parseFloat(liabilities) || 0;
+    calculateMutation.mutate(liabilitiesNow);
+  };
+
+  const formatCurrency = (amount: number) => {
+    return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
+
+  const getAssetTypeInfo = (type: string) => {
+    return ASSET_TYPES.find((t) => t.value === type) || ASSET_TYPES[0];
+  };
+
+  const isAuthError =
+    assetsLoading === false &&
+    !assets &&
+    (settingsLoading === false && !settings);
+
+  if (isAuthError) {
+    return (
+      <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
+        <View className="flex-1 items-center justify-center px-6">
+          <Calculator size={64} color="#059669" />
+          <Text className="text-2xl font-bold text-stone-800 mt-6 mb-2">Zakat Calculator</Text>
+          <Text className="text-center text-stone-600 mb-6">
+            Sign in to calculate your Zakat obligation and manage your assets
+          </Text>
+          <Pressable
+            onPress={() => navigation.navigate("LoginModalScreen")}
+            className="bg-emerald-600 py-3 px-6 rounded-xl active:opacity-80"
+          >
+            <Text className="text-white font-semibold">Sign In</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
+  if (assetsLoading || settingsLoading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-stone-50">
+        <ActivityIndicator size="large" color="#059669" />
+        <Text className="mt-4 text-stone-600">Loading calculator...</Text>
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
-      <View className="px-6 py-6">
-        <Text className="text-3xl font-bold text-emerald-800">Zakat Calculator</Text>
-        <Text className="text-stone-600 mt-1">Calculate your obligation</Text>
-      </View>
-      <View className="flex-1 items-center justify-center">
-        <Text className="text-stone-500">Zakat calculator coming soon</Text>
-      </View>
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View className="px-6 py-6">
+          <Text className="text-3xl font-bold text-emerald-800">Zakat Calculator</Text>
+          <Text className="text-stone-600 mt-1">Calculate your annual obligation</Text>
+        </View>
+
+        {/* Settings Card */}
+        {settings && (
+          <View className="mx-6 mb-4">
+            <View className="bg-white rounded-2xl p-5 border border-stone-200">
+              <View className="flex-row items-center justify-between mb-3">
+                <Text className="text-stone-800 font-semibold">Nisab Settings</Text>
+                <Settings size={20} color="#059669" />
+              </View>
+              <View className="bg-stone-50 rounded-xl p-4">
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="text-stone-600 text-sm">Benchmark:</Text>
+                  <Text className="text-stone-900 font-semibold">
+                    {settings.nisabBenchmark} Standard
+                  </Text>
+                </View>
+                <View className="flex-row justify-between items-center mb-2">
+                  <Text className="text-stone-600 text-sm">Gold Price (per gram):</Text>
+                  <Text className="text-stone-900 font-semibold">
+                    ${settings.nisabGoldPrice.toFixed(2)}
+                  </Text>
+                </View>
+                {settings.nisabBenchmark === "Silver" && (
+                  <View className="flex-row justify-between items-center">
+                    <Text className="text-stone-600 text-sm">Silver Price (per gram):</Text>
+                    <Text className="text-stone-900 font-semibold">
+                      ${settings.nisabSilverPrice.toFixed(2)}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text className="text-stone-500 text-xs mt-3">
+                Using {settings.nisabBenchmark === "Gold" ? "87.48g of gold" : "612.36g of silver"} as
+                nisab threshold
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Assets Section */}
+        <View className="mx-6 mb-4">
+          <View className="flex-row items-center justify-between mb-3">
+            <Text className="text-stone-800 font-bold text-lg">Your Assets</Text>
+            <Pressable
+              onPress={() => setShowAddAsset(true)}
+              className="flex-row items-center bg-emerald-600 px-4 py-2 rounded-xl active:opacity-80"
+            >
+              <Plus size={16} color="#fff" />
+              <Text className="text-white font-semibold ml-1">Add Asset</Text>
+            </Pressable>
+          </View>
+
+          {assets && assets.length > 0 ? (
+            <View className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+              {assets.map((asset, index) => {
+                const typeInfo = getAssetTypeInfo(asset.type);
+                return (
+                  <View
+                    key={asset.id}
+                    className={`p-4 flex-row items-center ${
+                      index !== assets.length - 1 ? "border-b border-stone-100" : ""
+                    }`}
+                  >
+                    <Text className="text-2xl mr-3">{typeInfo.icon}</Text>
+                    <View className="flex-1">
+                      <Text className="text-stone-800 font-medium">{asset.label || typeInfo.label}</Text>
+                      <Text className="text-stone-500 text-xs mt-1">
+                        {asset.quantity.toLocaleString()}{" "}
+                        {"unit" in typeInfo ? typeInfo.unit : asset.currency}
+                        {asset.type === "gold" || asset.type === "silver"
+                          ? ` @ $${asset.unitPrice.toFixed(2)}/g`
+                          : ""}
+                      </Text>
+                    </View>
+                    <View className="items-end mr-3">
+                      <Text className="text-emerald-600 font-bold">{formatCurrency(asset.value)}</Text>
+                      <Text className="text-stone-400 text-xs mt-1">
+                        {asset.isZakatable ? "Zakatable" : "Non-zakatable"}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => {
+                        Alert.alert("Delete Asset", "Are you sure you want to delete this asset?", [
+                          { text: "Cancel", style: "cancel" },
+                          {
+                            text: "Delete",
+                            style: "destructive",
+                            onPress: () => deleteAssetMutation.mutate(asset.id),
+                          },
+                        ]);
+                      }}
+                      className="p-2 active:opacity-50"
+                    >
+                      <Trash2 size={18} color="#DC2626" />
+                    </Pressable>
+                  </View>
+                );
+              })}
+            </View>
+          ) : (
+            <View className="bg-white rounded-2xl p-8 border border-stone-200 items-center">
+              <DollarSign size={48} color="#D6D3D1" />
+              <Text className="text-stone-600 mt-4 text-center">
+                No assets added yet. Add your zakatable wealth to calculate.
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {/* Add Asset Form */}
+        {showAddAsset && (
+          <View className="mx-6 mb-4">
+            <View className="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200">
+              <Text className="text-stone-800 font-bold text-lg mb-4">Add New Asset</Text>
+
+              {/* Asset Type Selector */}
+              <Text className="text-stone-700 font-medium mb-2">Asset Type</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
+                {ASSET_TYPES.map((type) => (
+                  <Pressable
+                    key={type.value}
+                    onPress={() => setNewAsset({ ...newAsset, type: type.value as AssetType })}
+                    className={`mr-2 px-4 py-3 rounded-xl ${
+                      newAsset.type === type.value
+                        ? "bg-emerald-600 border-2 border-emerald-700"
+                        : "bg-white border border-stone-200"
+                    }`}
+                  >
+                    <Text className="text-center mb-1">{type.icon}</Text>
+                    <Text
+                      className={`text-xs font-medium ${
+                        newAsset.type === type.value ? "text-white" : "text-stone-700"
+                      }`}
+                    >
+                      {type.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+
+              {/* Asset Name */}
+              <Text className="text-stone-700 font-medium mb-2">Asset Name</Text>
+              <TextInput
+                value={newAsset.label}
+                onChangeText={(text) => setNewAsset({ ...newAsset, label: text })}
+                placeholder="e.g., Savings Account, Gold Jewelry"
+                className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
+                placeholderTextColor="#A8A29E"
+              />
+
+              {/* Quantity */}
+              <Text className="text-stone-700 font-medium mb-2">
+                {newAsset.type === "gold" || newAsset.type === "silver"
+                  ? "Weight (grams)"
+                  : "Amount"}
+              </Text>
+              <TextInput
+                value={newAsset.quantity?.toString() || ""}
+                onChangeText={(text) =>
+                  setNewAsset({ ...newAsset, quantity: parseFloat(text) || 0 })
+                }
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+                className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
+                placeholderTextColor="#A8A29E"
+              />
+
+              {/* Unit Price (for gold/silver) */}
+              {(newAsset.type === "gold" || newAsset.type === "silver") && (
+                <>
+                  <Text className="text-stone-700 font-medium mb-2">Price per Gram (USD)</Text>
+                  <TextInput
+                    value={newAsset.unitPrice?.toString() || ""}
+                    onChangeText={(text) =>
+                      setNewAsset({ ...newAsset, unitPrice: parseFloat(text) || 1 })
+                    }
+                    placeholder="0.00"
+                    keyboardType="decimal-pad"
+                    className="bg-white px-4 py-3 rounded-xl border border-stone-200 text-stone-800 mb-4"
+                    placeholderTextColor="#A8A29E"
+                  />
+                </>
+              )}
+
+              {/* Buttons */}
+              <View className="flex-row gap-2">
+                <Pressable
+                  onPress={() => setShowAddAsset(false)}
+                  className="flex-1 bg-stone-200 py-3 rounded-xl active:opacity-80"
+                >
+                  <Text className="text-stone-700 text-center font-semibold">Cancel</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleAddAsset}
+                  className="flex-1 bg-emerald-600 py-3 rounded-xl active:opacity-80"
+                  disabled={addAssetMutation.isPending}
+                >
+                  {addAssetMutation.isPending ? (
+                    <ActivityIndicator color="#fff" />
+                  ) : (
+                    <Text className="text-white text-center font-semibold">Add Asset</Text>
+                  )}
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        )}
+
+        {/* Liabilities Input */}
+        {assets && assets.length > 0 && (
+          <View className="mx-6 mb-4">
+            <View className="bg-white rounded-2xl p-5 border border-stone-200">
+              <Text className="text-stone-800 font-semibold mb-2">Immediate Debts</Text>
+              <Text className="text-stone-600 text-sm mb-3">
+                Enter debts due now (within 1 month)
+              </Text>
+              <View className="bg-stone-50 rounded-xl px-4 py-3 flex-row items-center">
+                <Text className="text-stone-600 text-lg mr-2">$</Text>
+                <TextInput
+                  value={liabilities}
+                  onChangeText={setLiabilities}
+                  placeholder="0.00"
+                  keyboardType="decimal-pad"
+                  className="flex-1 text-stone-800 text-lg"
+                  placeholderTextColor="#A8A29E"
+                />
+              </View>
+            </View>
+          </View>
+        )}
+
+        {/* Calculate Button */}
+        {assets && assets.length > 0 && (
+          <View className="mx-6 mb-4">
+            <Pressable
+              onPress={handleCalculate}
+              disabled={calculateMutation.isPending}
+              className="bg-emerald-600 py-4 rounded-2xl flex-row items-center justify-center active:opacity-80"
+              style={{
+                shadowColor: "#059669",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.3,
+                shadowRadius: 8,
+                elevation: 5,
+              }}
+            >
+              {calculateMutation.isPending ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <>
+                  <Calculator size={24} color="#fff" />
+                  <Text className="text-white font-bold text-lg ml-2">Calculate Zakat</Text>
+                </>
+              )}
+            </Pressable>
+          </View>
+        )}
+
+        {/* Calculation Results */}
+        {calculationResult && (
+          <View className="mx-6 mb-8">
+            <LinearGradient
+              colors={["#059669", "#047857"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={{
+                borderRadius: 20,
+                padding: 24,
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: 0.2,
+                shadowRadius: 10,
+                elevation: 8,
+              }}
+            >
+              <View className="flex-row items-center mb-6">
+                <CheckCircle2 size={28} color="#fff" />
+                <Text className="text-white font-bold text-xl ml-3">Zakat Calculation</Text>
+              </View>
+
+              {/* Nisab Check */}
+              <View className="bg-white/20 rounded-xl p-4 mb-4">
+                <View className="flex-row items-center justify-between mb-2">
+                  <Text className="text-white/80 text-sm">Zakatable Wealth</Text>
+                  <Text className="text-white font-bold text-lg">
+                    {formatCurrency(calculationResult.zakatableBase)}
+                  </Text>
+                </View>
+                <View className="flex-row items-center justify-between">
+                  <Text className="text-white/80 text-sm">Nisab Threshold</Text>
+                  <Text className="text-white font-bold text-lg">
+                    {formatCurrency(calculationResult.nisabThreshold)}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Zakat Due */}
+              <View className="items-center py-6 border-t border-b border-white/20">
+                <Text className="text-white/70 text-sm mb-2">YOUR ZAKAT OBLIGATION</Text>
+                <Text className="text-white text-5xl font-bold mb-2">
+                  {formatCurrency(calculationResult.zakatDue)}
+                </Text>
+                <Text className="text-white/80 text-sm">@ 2.5% of zakatable wealth</Text>
+              </View>
+
+              {/* Paid & Remaining */}
+              <View className="flex-row justify-between mt-6">
+                <View>
+                  <Text className="text-white/70 text-xs mb-1">Paid This Year</Text>
+                  <Text className="text-white font-bold text-xl">
+                    {formatCurrency(calculationResult.paidYTD)}
+                  </Text>
+                </View>
+                <View className="items-end">
+                  <Text className="text-white/70 text-xs mb-1">Remaining</Text>
+                  <Text className="text-white font-bold text-xl">
+                    {formatCurrency(calculationResult.remaining)}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Status Badge */}
+              {calculationResult.isEligible ? (
+                <View className="bg-white/20 rounded-xl px-4 py-3 mt-4">
+                  <Text className="text-white text-center text-sm">
+                    ✅ Your wealth has reached nisab. Zakat is obligatory.
+                  </Text>
+                </View>
+              ) : (
+                <View className="bg-white/20 rounded-xl px-4 py-3 mt-4">
+                  <Text className="text-white text-center text-sm">
+                    ℹ️ Your wealth has not reached nisab. Zakat is not obligatory yet.
+                  </Text>
+                </View>
+              )}
+
+              {/* Action Button */}
+              {calculationResult.remaining > 0 && (
+                <Pressable
+                  onPress={() => navigation.navigate("HomeTab")}
+                  className="bg-white mt-4 py-3 rounded-xl flex-row items-center justify-center active:opacity-80"
+                >
+                  <Text className="text-emerald-700 font-bold mr-2">Record Zakat Payment</Text>
+                  <ArrowRight size={18} color="#047857" />
+                </Pressable>
+              )}
+            </LinearGradient>
+          </View>
+        )}
+
+        {/* Info Section */}
+        <View className="mx-6 mb-8">
+          <View className="bg-blue-50 rounded-2xl p-5 border border-blue-200">
+            <Text className="text-blue-900 font-semibold mb-2">💡 How Zakat is Calculated</Text>
+            <Text className="text-blue-800 text-sm leading-5">
+              • Add all your zakatable assets (cash, gold, silver, investments, etc.){"\n"}
+              • Subtract immediate debts (due within 1 month){"\n"}
+              • If total ≥ nisab threshold, Zakat = 2.5% of zakatable wealth{"\n"}
+              • Nisab: {settings?.nisabBenchmark === "Gold" ? "87.48g of gold" : "612.36g of silver"}
+            </Text>
+          </View>
+        </View>
+      </ScrollView>
     </View>
   );
 };
