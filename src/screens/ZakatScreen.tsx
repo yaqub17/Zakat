@@ -32,6 +32,8 @@ import type {
   AssetType,
 } from "@/shared/contracts";
 import { AIChatbot } from "@/components/AIChatbot";
+import { FAB } from "@/components/FAB";
+import { Accordion } from "@/components/Accordion";
 
 type Props = BottomTabScreenProps<"ZakatTab">;
 
@@ -50,6 +52,7 @@ const ZakatScreen = ({ navigation }: Props) => {
   const queryClient = useQueryClient();
 
   const [showAddAsset, setShowAddAsset] = useState(false);
+  const [showAssistant, setShowAssistant] = useState(false);
   const [newAsset, setNewAsset] = useState<Partial<CreateAssetRequest>>({
     type: "cash",
     label: "",
@@ -542,18 +545,68 @@ const ZakatScreen = ({ navigation }: Props) => {
 
         {/* Info Section */}
         <View className="mx-6 mb-8">
-          <View className="bg-blue-50 rounded-2xl p-5 border border-blue-200">
-            <Text className="text-blue-900 font-semibold mb-2">💡 How Zakat is Calculated</Text>
-            <Text className="text-blue-800 text-sm leading-5">
-              • Add all your zakatable assets (cash, gold, silver, investments, etc.){"\n"}
-              • Subtract immediate debts (due within 1 month){"\n"}
-              • If total ≥ nisab threshold, Zakat = 2.5% of zakatable wealth{"\n"}
-              • Nisab: {settings?.nisabBenchmark === "Gold" ? "87.48g of gold" : "612.36g of silver"}
+          <Accordion
+            title="How Zakat is Calculated"
+            subtitle="Learn about nisab and the 2.5% calculation"
+            defaultOpen={false}
+          >
+            <Text className="text-stone-700 text-sm leading-6 mb-3">
+              Zakat is one of the five pillars of Islam. Here&apos;s how it works:
             </Text>
-          </View>
+            <View className="space-y-3">
+              <View className="flex-row">
+                <Text className="text-emerald-600 font-bold mr-2">•</Text>
+                <Text className="text-stone-700 text-sm flex-1">
+                  <Text className="font-semibold">Add zakatable assets:</Text> Cash, gold, silver,
+                  investments, business inventory, cryptocurrency, and money owed to you
+                </Text>
+              </View>
+              <View className="flex-row">
+                <Text className="text-emerald-600 font-bold mr-2">•</Text>
+                <Text className="text-stone-700 text-sm flex-1">
+                  <Text className="font-semibold">Subtract immediate debts:</Text> Debts due within
+                  the next month
+                </Text>
+              </View>
+              <View className="flex-row">
+                <Text className="text-emerald-600 font-bold mr-2">•</Text>
+                <Text className="text-stone-700 text-sm flex-1">
+                  <Text className="font-semibold">Check nisab threshold:</Text> Your wealth must be
+                  at or above {settings?.nisabBenchmark === "Gold" ? "87.48g of gold" : "612.36g of silver"}
+                  {" "}({formatCurrency(calculationResult?.nisabThreshold || 0)})
+                </Text>
+              </View>
+              <View className="flex-row">
+                <Text className="text-emerald-600 font-bold mr-2">•</Text>
+                <Text className="text-stone-700 text-sm flex-1">
+                  <Text className="font-semibold">Calculate Zakat:</Text> If your wealth meets nisab,
+                  Zakat is 2.5% of your zakatable wealth
+                </Text>
+              </View>
+            </View>
+            <View className="mt-4 bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+              <Text className="text-emerald-800 text-xs leading-5">
+                💡 <Text className="font-semibold">Tip:</Text> Update your assets regularly and calculate
+                Zakat on your lunar (Hijri) anniversary date.
+              </Text>
+            </View>
+          </Accordion>
         </View>
       </ScrollView>
-      <AIChatbot />
+
+      {/* FAB for quick actions */}
+      <FAB
+        onAddDonation={() => navigation.navigate("AddDonationModalScreen")}
+        onCalculateZakat={() => {
+          if (assets && assets.length > 0) {
+            handleCalculate();
+          }
+        }}
+        onAskAssistant={() => setShowAssistant(true)}
+      />
+
+      {/* AI Chatbot */}
+      {showAssistant && <AIChatbot />}
     </View>
   );
 };

@@ -247,12 +247,29 @@ All new components follow the design philosophy with emerald green accents and s
   - Prefill support for Zakat calculator integration
   - Info boxes explaining each period type
 
+### 🎁 Feature Enhancement Components
+
+- **HadithBanner**: Rotating Islamic wisdom
+  - 6 authentic hadiths about charity
+  - Auto-rotates every 10 seconds
+  - Beautiful emerald-green gradient background
+  - Includes source citations (Bukhari, Muslim, Tirmidhi)
+
+- **Accordion**: Collapsible info sections
+  - Smooth LayoutAnimation transitions
+  - Haptic feedback on toggle
+  - Perfect for "How it works" sections
+  - Rotating chevron icon
+
 ### 🎯 Enhanced User Experience
 
 - **Tab Navigation**: Active tabs now show filled icons, bold labels, and increased height
 - **Next Zakat Countdown**: Green pill showing days until Zakat due date on Dashboard
-- **FAB Integration**: Available on Dashboard and Donations screens for quick actions
+- **FAB Integration**: Available on Dashboard, Donations, and Zakat screens for quick actions
 - **Conditional Assistant**: AI Chatbot now toggles via FAB instead of always visible
+- **Collapsible Info**: "How Zakat is Calculated" now uses accordion (saves space)
+- **Improved Typography**: Better hierarchy with semibold labels and clear spacing
+- **Hadith Motivation**: Rotating authentic hadiths on Dashboard for spiritual inspiration
 
 ## Zakat Calculation Logic
 
