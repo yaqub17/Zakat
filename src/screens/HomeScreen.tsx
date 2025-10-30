@@ -13,6 +13,7 @@ import { AIChatbot } from "@/components/AIChatbot";
 import { FAB } from "@/components/FAB";
 import { Card } from "@/components/Card";
 import { ProgressBar } from "@/components/ProgressBar";
+import { HadithBanner } from "@/components/HadithBanner";
 
 type Props = BottomTabScreenProps<"HomeTab">;
 
@@ -159,6 +160,9 @@ const HomeScreen = ({ navigation }: Props) => {
             )}
           </View>
         </View>
+
+        {/* Hadith Banner */}
+        <HadithBanner />
 
         {/* Annual Zakat Card */}
         {data?.annualZakat ? (
