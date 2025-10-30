@@ -12,13 +12,33 @@ interface FABProps {
   onAddDonation?: () => void;
   onCalculateZakat?: () => void;
   onAskAssistant?: () => void;
+  assistantOpen?: boolean;
 }
 
-export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAskAssistant }) => {
+export const FAB: React.FC<FABProps> = ({ onAddDonation, onCalculateZakat, onAskAssistant, assistantOpen }) => {
   const [isOpen, setIsOpen] = useState(false);
   const navigation = useNavigation<RootStackScreenProps<"Tabs">["navigation"]>();
   const [rotation] = useState(new Animated.Value(0));
   const [scale] = useState(new Animated.Value(0));
+
+  // Auto-close menu when assistant opens
+  React.useEffect(() => {
+    if (assistantOpen && isOpen) {
+      setIsOpen(false);
+      Animated.parallel([
+        Animated.spring(rotation, {
+          toValue: 0,
+          useNativeDriver: true,
+          friction: 5,
+        }),
+        Animated.spring(scale, {
+          toValue: 0,
+          useNativeDriver: true,
+          friction: 7,
+        }),
+      ]).start();
+    }
+  }, [assistantOpen, isOpen, rotation, scale]);
 
   const toggleMenu = () => {
     const toValue = isOpen ? 0 : 1;

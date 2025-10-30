@@ -602,6 +602,7 @@ const HomeScreen = ({ navigation }: Props) => {
         onAddDonation={() => navigation.navigate("AddDonationModalScreen")}
         onCalculateZakat={() => navigation.navigate("ZakatTab")}
         onAskAssistant={() => setShowAssistant(true)}
+        assistantOpen={showAssistant}
       />
 
       {/* AI Chatbot */}
