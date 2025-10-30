@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal } from "react-native";
+import { Text, View, ScrollView, Pressable, ActivityIndicator, Modal, Image } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { Heart, TrendingUp, Calendar, Plus, LogIn, ExternalLink, Calculator, Target, Building2, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react-native";
@@ -152,7 +152,14 @@ const HomeScreen = ({ navigation }: Props) => {
       >
         {/* Header */}
         <View className="px-6 py-6">
-          <Text className="text-3xl font-bold text-emerald-800">Assalamu Alaikum</Text>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-3xl font-bold text-emerald-800">Assalamu Alaikum</Text>
+            <Image
+              source={require("../../assets/image-1761845915.png")}
+              style={{ width: 50, height: 50 }}
+              resizeMode="contain"
+            />
+          </View>
           <View className="flex-row items-center mt-2">
             <Text className="text-stone-600">Track your giving journey</Text>
             {daysUntilZakat !== null && daysUntilZakat >= 0 && (
