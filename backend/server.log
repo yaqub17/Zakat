@@ -91,3 +91,5 @@ Failed to find Response internal state key
 
 <-- GET /api/dashboard
 --> GET /api/dashboard [32m200[0m 24ms
+<-- GET /api/dashboard
+--> GET /api/dashboard [32m200[0m 7ms
