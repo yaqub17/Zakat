@@ -124,8 +124,10 @@ Zakatify helps Muslims manage their charitable giving by:
   - Emerald green branding throughout
 
 - **Beautiful Login Screen**: Secure and inviting authentication
+  - **Bold Branding** - Large "Zakatify" title (48pt, ultra-bold) with subtle text shadow
+  - **Tagline Display** - "Making Zakat Easy for All" in uppercase with letter spacing
   - **Centered Layout** - Vertically centered design for optimal viewing
-  - **Zakatify Logo** - Prominently displayed at top of login form
+  - **Zakatify Logo** - Prominently displayed between tagline and welcome message
   - **Emerald Green Theme** - Sign in button matches app's primary color (#059669)
   - **Welcome Messages** - Dynamic headers ("Welcome Back" / "Join Zakatify")
   - **Elegant Form Card** - Clean white card with rounded corners and subtle shadows

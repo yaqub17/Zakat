@@ -97,11 +97,42 @@ export default function LoginWithEmailPassword() {
         <View className="px-6 py-8">
           {/* Logo and Header */}
           <View className="items-center mb-8">
+            {/* App Title */}
+            <Text
+              className="text-emerald-700 mb-3"
+              style={{
+                fontSize: 48,
+                fontWeight: "900",
+                letterSpacing: -1.5,
+                textShadowColor: "rgba(5, 150, 105, 0.1)",
+                textShadowOffset: { width: 0, height: 2 },
+                textShadowRadius: 4,
+              }}
+            >
+              Zakatify
+            </Text>
+
+            {/* Tagline */}
+            <Text
+              className="text-emerald-600 mb-6"
+              style={{
+                fontSize: 13,
+                fontWeight: "600",
+                letterSpacing: 1.5,
+                textTransform: "uppercase",
+              }}
+            >
+              Making Zakat Easy for All
+            </Text>
+
+            {/* Logo */}
             <Image
               source={require("../../assets/image-1761845915.png")}
               style={{ width: 100, height: 100, marginBottom: 16 }}
               resizeMode="contain"
             />
+
+            {/* Dynamic Welcome Message */}
             <Text className="text-3xl font-bold text-emerald-800 mb-2">
               {isSignUp ? "Join Zakatify" : "Welcome Back"}
             </Text>
