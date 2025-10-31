@@ -82,6 +82,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - Personalized "Assalamu Alaikum" greeting
   - **Next Zakat countdown** - displays days until Zakat due date
   - **NEW: Donation Goal for [Year]** - Replaces "Annual Zakat" with dynamic year-based display
+  - **NEW: Create Goal Prompt** - Users without goals see a helpful card with "Create Goal Now" button for instant goal creation, plus "Calculate Zakat First" option
   - Monthly Sadaqah progress with visual progress bar
   - Recent donations list
   - Total impact statistics with beautiful cards

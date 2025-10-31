@@ -16,6 +16,7 @@ import { FAB } from "@/components/FAB";
 import { Card } from "@/components/Card";
 import { ProgressBar } from "@/components/ProgressBar";
 import { HadithBanner } from "@/components/HadithBanner";
+import { GoalForm } from "@/components/GoalForm";
 
 type Props = BottomTabScreenProps<"HomeTab">;
 
@@ -23,6 +24,7 @@ const HomeScreen = ({ navigation }: Props) => {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [showAssistant, setShowAssistant] = useState(false);
+  const [showGoalForm, setShowGoalForm] = useState(false);
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState("");
   const [editingEndDate, setEditingEndDate] = useState(false);
@@ -478,14 +480,35 @@ const HomeScreen = ({ navigation }: Props) => {
                 <Text className="text-stone-800 font-semibold flex-1">Set Your Zakat Goal</Text>
               </View>
               <Text className="text-stone-600 text-sm mb-4">
-                Calculate your annual Zakat obligation and track your progress.
+                Track your annual Zakat obligation and monitor your progress throughout the year.
               </Text>
-              <Pressable
-                onPress={() => navigation.navigate("ZakatTab")}
-                className="bg-emerald-600 py-3 rounded-xl active:opacity-80"
-              >
-                <Text className="text-white text-center font-semibold">Calculate Zakat</Text>
-              </Pressable>
+              <View className="gap-3">
+                <Pressable
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setShowGoalForm(true);
+                  }}
+                  className="bg-emerald-600 py-3 rounded-xl active:opacity-80"
+                  style={{
+                    shadowColor: "#059669",
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 4,
+                    elevation: 2,
+                  }}
+                >
+                  <Text className="text-white text-center font-bold">Create Goal Now</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    navigation.navigate("ZakatTab");
+                  }}
+                  className="bg-stone-100 py-3 rounded-xl active:opacity-80"
+                >
+                  <Text className="text-stone-700 text-center font-semibold">Calculate Zakat First</Text>
+                </Pressable>
+              </View>
             </View>
           </View>
         )}
@@ -947,6 +970,22 @@ const HomeScreen = ({ navigation }: Props) => {
 
       {/* AI Chatbot */}
       {showAssistant && <AIChatbot onClose={() => setShowAssistant(false)} />}
+
+      {/* Goal Form Modal */}
+      <Modal
+        visible={showGoalForm}
+        animationType="slide"
+        presentationStyle="pageSheet"
+      >
+        <GoalForm
+          onClose={() => setShowGoalForm(false)}
+          onSuccess={() => {
+            setShowGoalForm(false);
+            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          }}
+          prefillType="zakat"
+        />
+      </Modal>
     </View>
   );
 };
