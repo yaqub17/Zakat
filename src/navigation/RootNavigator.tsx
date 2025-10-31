@@ -1,10 +1,11 @@
 import { StyleSheet, ActivityIndicator, View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { useNavigation, CommonActions } from "@react-navigation/native";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { Home, Heart, Calculator, User } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import type { BottomTabParamList, RootStackParamList } from "@/navigation/types";
 import HomeScreen from "@/screens/HomeScreen";
@@ -25,49 +26,46 @@ import { authClient } from "@/lib/authClient";
  * Flow: Welcome (first time) → Login → Onboarding → App
  */
 const RootStack = createNativeStackNavigator<RootStackParamList>();
-const RootNavigator = () => {
-  const [currentScreen, setCurrentScreen] = useState<keyof RootStackParamList | null>(null);
+
+// Create a wrapper component that handles navigation logic
+const NavigationController = () => {
   const { data: session, isPending } = authClient.useSession();
+  const [isReady, setIsReady] = useState(false);
+  const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("LoginModalScreen");
 
   useEffect(() => {
-    // Check welcome, auth, and onboarding status on mount and when session changes
-    const checkStatus = async () => {
-      console.log("🔄 [Navigation] Checking navigation status...");
+    const determineInitialRoute = async () => {
+      console.log("🔄 [Navigation] Determining initial route...");
 
-      // First check if user has seen welcome screen
       const hasSeenWelcome = await checkWelcomeStatus();
-
       if (!hasSeenWelcome) {
         console.log("📱 [Navigation] First time user - showing welcome");
-        setCurrentScreen("WelcomeScreen");
+        setInitialRouteName("WelcomeScreen");
+        setIsReady(true);
         return;
       }
 
-      // If no session, go to login
       if (!session) {
         console.log("🔐 [Navigation] No session - showing login");
-        setCurrentScreen("LoginModalScreen");
+        setInitialRouteName("LoginModalScreen");
+        setIsReady(true);
         return;
       }
 
-      // If session exists, check onboarding
       const hasCompletedOnboarding = await checkOnboardingStatus();
-      console.log("📋 [Navigation] Onboarding status:", hasCompletedOnboarding);
       console.log("📋 [Navigation] Session exists:", !!session);
-      console.log("📋 [Navigation] Session user:", session?.user?.email);
+      console.log("📋 [Navigation] Onboarding complete:", hasCompletedOnboarding);
 
-      const nextScreen = hasCompletedOnboarding ? "Tabs" : "OnboardingScreen";
-      console.log("🎯 [Navigation] Setting screen to:", nextScreen);
-      setCurrentScreen(nextScreen);
+      setInitialRouteName(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
+      setIsReady(true);
     };
 
     if (!isPending) {
-      checkStatus();
+      determineInitialRoute();
     }
   }, [session, isPending]);
 
-  // Wait for auth and current screen to be determined
-  if (isPending || !currentScreen) {
+  if (isPending || !isReady) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fafaf9" }}>
         <ActivityIndicator size="large" color="#059669" />
@@ -75,13 +73,13 @@ const RootNavigator = () => {
     );
   }
 
-  // Single navigator instance with all screens
-  // The key prop forces a re-mount when currentScreen changes, ensuring proper navigation
+  return <RootNavigator initialRouteName={initialRouteName} />;
+};
+
+// Separate the navigator component
+const RootNavigator = ({ initialRouteName }: { initialRouteName: keyof RootStackParamList }) => {
   return (
-    <RootStack.Navigator
-      key={currentScreen}
-      initialRouteName={currentScreen}
-    >
+    <RootStack.Navigator initialRouteName={initialRouteName}>
       <RootStack.Screen
         name="WelcomeScreen"
         component={WelcomeScreen}
@@ -210,4 +208,4 @@ const BottomTabNavigator = () => {
   );
 };
 
-export default RootNavigator;
+export default NavigationController;
