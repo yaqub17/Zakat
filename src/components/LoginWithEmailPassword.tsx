@@ -35,24 +35,34 @@ export default function LoginWithEmailPassword() {
         password,
       });
 
-      console.log("🔐 [Login] Sign in result:", JSON.stringify(result, null, 2));
+      console.log("🔐 [Login] Sign in result:", result);
 
       if (result.error) {
         console.error("❌ [Login] Sign in error:", result.error);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        Alert.alert("Sign In Failed", result.error.message || "Please check your credentials");
-      } else {
-        console.log("✅ [Login] Sign in successful!");
+
+        // Handle specific error messages
+        let errorMessage = "Please check your credentials";
+        if (result.error.message) {
+          errorMessage = result.error.message;
+        } else if (result.error.status === 502) {
+          errorMessage = "Unable to connect to server. Please check your internet connection.";
+        }
+
+        Alert.alert("Sign In Failed", errorMessage);
+      } else if (result.data) {
+        console.log("✅ [Login] Sign in successful!", result.data);
         // Success - the auth guard will automatically redirect to the app
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setEmail("");
         setPassword("");
+      } else {
+        console.warn("⚠️ [Login] Unexpected response format:", result);
       }
     } catch (error) {
       console.error("❌ [Login] Unexpected error during sign in:", error);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert("Error", "An unexpected error occurred");
-      console.error(error);
+      Alert.alert("Error", "An unexpected error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
