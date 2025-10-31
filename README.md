@@ -129,6 +129,7 @@ Zakatify helps Muslims manage their charitable giving by:
   - **Centered Layout** - Vertically centered design for optimal viewing
   - **Zakatify Logo** - Prominently displayed between tagline and welcome message
   - **Emerald Green Theme** - Sign in button matches app's primary color (#059669)
+  - **Visible Cursor** - Emerald green cursor (#059669) in all input fields for clear visibility
   - **Welcome Messages** - Dynamic headers ("Welcome Back" / "Join Zakatify")
   - **Elegant Form Card** - Clean white card with rounded corners and subtle shadows
   - **Smooth Animations** - Haptic feedback on all interactions
