@@ -38,18 +38,40 @@ export default function LoginWithEmailPassword() {
       console.log("🔐 [Login] Sign in result:", result);
 
       if (result.error) {
-        console.error("❌ [Login] Sign in error:", result.error);
+        console.log("❌ [Login] Sign in error:", result.error);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
 
         // Handle specific error messages
         let errorMessage = "Please check your credentials";
-        if (result.error.message) {
+        let errorTitle = "Sign In Failed";
+
+        if (result.error.code === "INVALID_EMAIL_OR_PASSWORD") {
+          errorTitle = "Account Not Found";
+          errorMessage = "No account exists with these credentials. Would you like to create an account?";
+
+          // Show a helpful prompt to sign up
+          Alert.alert(
+            errorTitle,
+            errorMessage,
+            [
+              { text: "Cancel", style: "cancel" },
+              {
+                text: "Sign Up",
+                onPress: () => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setIsSignUp(true);
+                }
+              }
+            ]
+          );
+          return;
+        } else if (result.error.message) {
           errorMessage = result.error.message;
         } else if (result.error.status === 502) {
           errorMessage = "Unable to connect to server. Please check your internet connection.";
         }
 
-        Alert.alert("Sign In Failed", errorMessage);
+        Alert.alert(errorTitle, errorMessage);
       } else if (result.data) {
         console.log("✅ [Login] Sign in successful!", result.data);
         // Success - the auth guard will automatically redirect to the app

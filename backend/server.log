@@ -7,14 +7,14 @@ $ prisma generate
 Environment variables loaded from .env
 Prisma schema loaded from prisma/schema.prisma
 
-✔ Generated Prisma Client (v6.17.1) to ./generated/prisma in 150ms
+✔ Generated Prisma Client (v6.17.1) to ./generated/prisma in 146ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
 Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
 
 
-Checked 760 installs across 702 packages (no changes) [1.53s]
+Checked 760 installs across 702 packages (no changes) [1.52s]
 Starting server in dev mode with hot reload...
 $ NODE_ENV=development bun run --hot src/index.ts
 Failed to find Response internal state key
@@ -128,36 +128,38 @@ Failed to find Response internal state key
   💚 Health:      GET /health
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-<-- POST /api/auth/sign-in/email
---> POST /api/auth/sign-in/email [32m200[0m 264ms
 <-- GET /api/auth/get-session
---> GET /api/auth/get-session [32m200[0m 8ms
+--> GET /api/auth/get-session [32m200[0m 18ms
+<-- GET /api/goals
+<-- GET /api/dashboard
+--> GET /api/goals [32m200[0m 8ms
+--> GET /api/dashboard [32m200[0m 11ms
 <-- GET /api/auth/get-session
 --> GET /api/auth/get-session [32m200[0m 5ms
-<-- GET /api/goals
 <-- GET /api/dashboard
---> GET /api/goals [32m200[0m 4ms
---> GET /api/dashboard [32m200[0m 9ms
+<-- GET /api/goals
+--> GET /api/goals [32m200[0m 3ms
+--> GET /api/dashboard [32m200[0m 7ms
+<-- GET /api/settings
+--> GET /api/settings [32m200[0m 7ms
+<-- POST /api/auth/sign-out
+--> POST /api/auth/sign-out [32m200[0m 12ms
 <-- GET /api/auth/get-session
---> GET /api/auth/get-session [32m200[0m 10ms
-<-- GET /api/dashboard
+--> GET /api/auth/get-session [32m200[0m 1ms
+<-- POST /api/auth/sign-up/email
+--> POST /api/auth/sign-up/email [32m200[0m 179ms
+<-- GET /api/auth/get-session
+--> GET /api/auth/get-session [32m200[0m 7ms
+<-- POST /api/auth/sign-in/email
+--> POST /api/auth/sign-in/email [32m200[0m 162ms
+<-- GET /api/auth/get-session
+--> GET /api/auth/get-session [32m200[0m 5ms
+<-- POST /api/auth/sign-in/email
+2025-10-31T01:57:12.131Z ERROR [Better Auth]: Invalid password
+--> POST /api/auth/sign-in/email [33m401[0m 151ms
+<-- GET /api/auth/get-session
+--> GET /api/auth/get-session [32m200[0m 8ms
 <-- GET /api/goals
---> GET /api/goals [32m200[0m 4ms
---> GET /api/dashboard [32m200[0m 8ms
-<-- POST /api/auth/sign-in/email
-2025-10-31T01:54:41.415Z ERROR [Better Auth]: User not found {
-  email: "test@test.com",
-}
---> POST /api/auth/sign-in/email [33m401[0m 155ms
-<-- POST /api/auth/sign-in/email
-2025-10-31T01:54:46.757Z ERROR [Better Auth]: User not found {
-  email: "test@test.com",
-}
---> POST /api/auth/sign-in/email [33m401[0m 147ms
-<-- POST /api/auth/sign-up/email
-2025-10-31T01:55:04.067Z ERROR [Better Auth]: Password is too short
---> POST /api/auth/sign-up/email [33m400[0m 4ms
-<-- POST /api/auth/sign-up/email
---> POST /api/auth/sign-up/email [32m200[0m 162ms
-<-- POST /api/auth/sign-in/email
---> POST /api/auth/sign-in/email [32m200[0m 147ms
+<-- GET /api/dashboard
+--> GET /api/goals [32m200[0m 5ms
+--> GET /api/dashboard [32m200[0m 7ms
