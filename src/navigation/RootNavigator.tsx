@@ -26,25 +26,27 @@ import { authClient } from "@/lib/authClient";
  */
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
-  const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
+  const [currentScreen, setCurrentScreen] = useState<keyof RootStackParamList | null>(null);
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
     // Check welcome, auth, and onboarding status on mount and when session changes
     const checkStatus = async () => {
+      console.log("🔄 [Navigation] Checking navigation status...");
+
       // First check if user has seen welcome screen
       const hasSeenWelcome = await checkWelcomeStatus();
 
       if (!hasSeenWelcome) {
         console.log("📱 [Navigation] First time user - showing welcome");
-        setInitialRoute("WelcomeScreen");
+        setCurrentScreen("WelcomeScreen");
         return;
       }
 
       // If no session, go to login
       if (!session) {
         console.log("🔐 [Navigation] No session - showing login");
-        setInitialRoute("LoginModalScreen");
+        setCurrentScreen("LoginModalScreen");
         return;
       }
 
@@ -53,7 +55,10 @@ const RootNavigator = () => {
       console.log("📋 [Navigation] Onboarding status:", hasCompletedOnboarding);
       console.log("📋 [Navigation] Session exists:", !!session);
       console.log("📋 [Navigation] Session user:", session?.user?.email);
-      setInitialRoute(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
+
+      const nextScreen = hasCompletedOnboarding ? "Tabs" : "OnboardingScreen";
+      console.log("🎯 [Navigation] Setting screen to:", nextScreen);
+      setCurrentScreen(nextScreen);
     };
 
     if (!isPending) {
@@ -61,8 +66,8 @@ const RootNavigator = () => {
     }
   }, [session, isPending]);
 
-  // Wait for auth and initial route to be determined
-  if (isPending || !initialRoute) {
+  // Wait for auth and current screen to be determined
+  if (isPending || !currentScreen) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fafaf9" }}>
         <ActivityIndicator size="large" color="#059669" />
@@ -70,43 +75,21 @@ const RootNavigator = () => {
     );
   }
 
-  // If first time user, show welcome screen (accessible without auth)
-  if (initialRoute === "WelcomeScreen") {
-    return (
-      <RootStack.Navigator initialRouteName="WelcomeScreen">
-        <RootStack.Screen
-          name="WelcomeScreen"
-          component={WelcomeScreen}
-          options={{ headerShown: false }}
-        />
-        <RootStack.Screen
-          name="LoginModalScreen"
-          component={LoginModalScreen}
-          options={{ headerShown: false }}
-        />
-      </RootStack.Navigator>
-    );
-  }
-
-  // If not logged in, only show login screen
-  if (!session) {
-    return (
-      <RootStack.Navigator initialRouteName="LoginModalScreen">
-        <RootStack.Screen
-          name="LoginModalScreen"
-          component={LoginModalScreen}
-          options={{ headerShown: false }}
-        />
-      </RootStack.Navigator>
-    );
-  }
-
-  // If logged in, show full app
+  // Single navigator instance with all screens
+  // The key prop forces a re-mount when currentScreen changes, ensuring proper navigation
   return (
-    <RootStack.Navigator initialRouteName={initialRoute}>
+    <RootStack.Navigator
+      key={currentScreen}
+      initialRouteName={currentScreen}
+    >
       <RootStack.Screen
-        name="Tabs"
-        component={BottomTabNavigator}
+        name="WelcomeScreen"
+        component={WelcomeScreen}
+        options={{ headerShown: false }}
+      />
+      <RootStack.Screen
+        name="LoginModalScreen"
+        component={LoginModalScreen}
         options={{ headerShown: false }}
       />
       <RootStack.Screen
@@ -115,8 +98,8 @@ const RootNavigator = () => {
         options={{ headerShown: false }}
       />
       <RootStack.Screen
-        name="LoginModalScreen"
-        component={LoginModalScreen}
+        name="Tabs"
+        component={BottomTabNavigator}
         options={{ headerShown: false }}
       />
       <RootStack.Screen
