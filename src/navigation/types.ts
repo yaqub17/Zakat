@@ -11,6 +11,7 @@ declare global {
 
 export type RootStackParamList = {
   Tabs: NavigatorScreenParams<BottomTabParamList> | undefined;
+  WelcomeScreen: undefined;
   LoginModalScreen: undefined;
   AddDonationModalScreen: undefined;
   OnboardingScreen: undefined;

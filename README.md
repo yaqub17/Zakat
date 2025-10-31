@@ -4,11 +4,14 @@
   <img src="./assets/image-1761845915.png" alt="Zakatify Logo" width="120" height="120" />
 </div>
 
+**Making Zakat Easy for All**
+
 A beautiful, comprehensive mobile app for tracking charitable giving (Zakat and Sadaqah) built with Expo and React Native.
 
 ## Overview
 
 Zakatify helps Muslims manage their charitable giving by:
+- **Welcoming new users** with an interactive tutorial showcasing app features
 - **Calculating Zakat obligations** based on assets and nisab thresholds
 - **Tracking donations** (both Zakat and Sadaqah)
 - **Setting and monitoring goals** for annual Zakat and monthly Sadaqah
@@ -18,6 +21,16 @@ Zakatify helps Muslims manage their charitable giving by:
 ## Features
 
 ### ✨ Core Features
+
+- **Welcome Tutorial**: Beautiful first-time user experience
+  - **4 Interactive Slides** - Showcase key features with beautiful gradients
+  - **App Branding** - Zakatify logo and tagline on first slide
+  - **Feature Overview** - Calculate Zakat, Track Donations, Set Goals
+  - **Skip Option** - Skip tutorial anytime or complete for full introduction
+  - **Automatic Flow** - After tutorial, seamlessly navigate to login/signup
+  - **One-time Display** - Only shown on first app launch using AsyncStorage
+  - **Emerald Theme** - Gradient cards matching app's design language
+  - **Haptic Feedback** - Smooth interactions throughout tutorial
 
 - **Smart Zakat Calculator**: Calculate your annual Zakat based on:
   - Cash and bank accounts
@@ -170,11 +183,13 @@ Zakatify helps Muslims manage their charitable giving by:
 - **Zod** for validation
 
 ### Authentication Flow
+- **Welcome Screen**: First-time users see interactive tutorial before login
 - **Login Required**: Users must sign in to access the app
-- **Session Guard**: RootNavigator checks authentication state on mount
+- **Session Guard**: RootNavigator checks welcome, auth, and onboarding status
 - **Auto-redirect**: Logging out automatically returns to login screen
 - **Session Persistence**: Better Auth maintains secure session tokens
 - **Protected Routes**: All app features disabled until authenticated
+- **Flow**: Welcome (first time) → Login → Onboarding → App
 
 ## Architecture
 

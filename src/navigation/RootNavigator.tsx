@@ -14,6 +14,7 @@ import ProfileScreen from "@/screens/ProfileScreen";
 import LoginModalScreen from "@/screens/LoginModalScreen";
 import AddDonationModalScreen from "@/screens/AddDonationModalScreen";
 import OnboardingScreen, { checkOnboardingStatus } from "@/screens/OnboardingScreen";
+import WelcomeScreen, { checkWelcomeStatus } from "@/screens/WelcomeScreen";
 import SettingsScreen from "@/screens/SettingsScreen";
 import { authClient } from "@/lib/authClient";
 
@@ -21,6 +22,7 @@ import { authClient } from "@/lib/authClient";
  * RootStackNavigator
  * The root navigator for the app, which contains the bottom tab navigator and all the screens inside it
  * Now includes authentication guard - users must be logged in to access the app
+ * Flow: Welcome (first time) → Login → Onboarding → App
  */
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
@@ -28,16 +30,27 @@ const RootNavigator = () => {
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
-    // Check both auth and onboarding status on mount
+    // Check welcome, auth, and onboarding status on mount
     const checkStatus = async () => {
+      // First check if user has seen welcome screen
+      const hasSeenWelcome = await checkWelcomeStatus();
+
+      if (!hasSeenWelcome) {
+        console.log("📱 [Navigation] First time user - showing welcome");
+        setInitialRoute("WelcomeScreen");
+        return;
+      }
+
       // If no session, go to login
       if (!session) {
+        console.log("🔐 [Navigation] No session - showing login");
         setInitialRoute("LoginModalScreen");
         return;
       }
 
       // If session exists, check onboarding
       const hasCompletedOnboarding = await checkOnboardingStatus();
+      console.log("📋 [Navigation] Onboarding status:", hasCompletedOnboarding);
       setInitialRoute(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
     };
 
@@ -52,6 +65,24 @@ const RootNavigator = () => {
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fafaf9" }}>
         <ActivityIndicator size="large" color="#059669" />
       </View>
+    );
+  }
+
+  // If first time user, show welcome screen (accessible without auth)
+  if (initialRoute === "WelcomeScreen") {
+    return (
+      <RootStack.Navigator initialRouteName="WelcomeScreen">
+        <RootStack.Screen
+          name="WelcomeScreen"
+          component={WelcomeScreen}
+          options={{ headerShown: false }}
+        />
+        <RootStack.Screen
+          name="LoginModalScreen"
+          component={LoginModalScreen}
+          options={{ headerShown: false }}
+        />
+      </RootStack.Navigator>
     );
   }
 
