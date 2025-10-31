@@ -32,9 +32,9 @@ const OnboardingScreen = ({ navigation }: Props) => {
       color: "#059669",
       gradient: ["#059669", "#047857"] as const,
       description:
-        "Set an annual Zakat goal to stay on track with your obligatory giving. You can update this anytime based on your wealth.",
+        "Set an annual Zakat goal to stay on track with your obligatory giving. This helps you plan and track your charitable giving throughout the year.",
       action: "Set Goal",
-      skip: true,
+      skip: false,
     },
     {
       id: 1,

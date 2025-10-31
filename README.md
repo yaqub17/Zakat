@@ -190,6 +190,7 @@ Zakatify helps Muslims manage their charitable giving by:
 - **Session Persistence**: Better Auth maintains secure session tokens
 - **Protected Routes**: All app features disabled until authenticated
 - **Flow**: Welcome (first time) → Login → Onboarding → App
+- **Mandatory Goal Setup**: New users must set an annual Zakat goal during onboarding (skip removed for step 1)
 
 ## Architecture
 

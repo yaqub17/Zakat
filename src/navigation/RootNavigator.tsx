@@ -30,7 +30,7 @@ const RootNavigator = () => {
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
-    // Check welcome, auth, and onboarding status on mount
+    // Check welcome, auth, and onboarding status on mount and when session changes
     const checkStatus = async () => {
       // First check if user has seen welcome screen
       const hasSeenWelcome = await checkWelcomeStatus();
@@ -51,6 +51,8 @@ const RootNavigator = () => {
       // If session exists, check onboarding
       const hasCompletedOnboarding = await checkOnboardingStatus();
       console.log("📋 [Navigation] Onboarding status:", hasCompletedOnboarding);
+      console.log("📋 [Navigation] Session exists:", !!session);
+      console.log("📋 [Navigation] Session user:", session?.user?.email);
       setInitialRoute(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
     };
 
