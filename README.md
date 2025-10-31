@@ -53,6 +53,7 @@ Zakatify helps Muslims manage their charitable giving by:
 - **Donation Tracking**: Record and manage all charitable giving
   - Categorize by type (Zakat, Sadaqah, Zakat al-Fitr, etc.)
   - Add recipients, amounts, dates, and notes
+  - **NEW: Receipt Attachment** - Take photos or upload images of donation receipts directly in the donation form with camera or gallery picker
   - Filter by donation type (All, Zakat, Sadaqah)
   - View total donated per category
   - Delete donations with confirmation

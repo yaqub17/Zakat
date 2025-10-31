@@ -104,6 +104,63 @@ const AddDonationModalScreen = ({ navigation }: Props) => {
     }
   };
 
+  const handleTakePhoto = async () => {
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permission Required", "Camera permission is needed to take photos");
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setReceiptImage(result.assets[0].uri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        showToast("Receipt photo captured!", "success");
+      }
+    } catch (error) {
+      console.error("Error taking photo:", error);
+      showToast("Failed to take photo", "error");
+    }
+  };
+
+  const handlePickImage = async () => {
+    try {
+      const { status} = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert("Permission Required", "Photo library access is needed to select images");
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [4, 3],
+        quality: 0.8,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        setReceiptImage(result.assets[0].uri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        showToast("Receipt image selected!", "success");
+      }
+    } catch (error) {
+      console.error("Error picking image:", error);
+      showToast("Failed to select image", "error");
+    }
+  };
+
+  const handleRemoveReceipt = () => {
+    setReceiptImage(null);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  };
+
   const selectedDate = new Date(donation.paidAt || new Date());
 
   return (
@@ -255,6 +312,65 @@ const AddDonationModalScreen = ({ navigation }: Props) => {
           numberOfLines={3}
           textAlignVertical="top"
         />
+
+        {/* Receipt Attachment */}
+        <Text className="text-stone-800 font-semibold mb-2">Receipt (Optional)</Text>
+        {receiptImage ? (
+          <View className="bg-white rounded-xl border border-stone-200 p-4 mb-6">
+            <Image
+              source={{ uri: receiptImage }}
+              style={{ width: "100%", height: 200, borderRadius: 12 }}
+              resizeMode="cover"
+            />
+            <Pressable
+              onPress={handleRemoveReceipt}
+              className="mt-3 bg-red-50 border border-red-200 py-2.5 rounded-lg active:opacity-70"
+            >
+              <Text className="text-red-600 text-center font-semibold">Remove Receipt</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View className="flex-row gap-3 mb-6">
+            <Pressable
+              onPress={handleTakePhoto}
+              className="flex-1 bg-white rounded-xl border border-stone-200 p-4 active:opacity-70"
+              style={{
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.05,
+                shadowRadius: 2,
+                elevation: 1,
+              }}
+            >
+              <View className="items-center">
+                <View className="bg-emerald-100 rounded-full p-3 mb-2">
+                  <Camera size={24} color="#059669" />
+                </View>
+                <Text className="text-stone-700 font-semibold text-sm">Take Photo</Text>
+                <Text className="text-stone-500 text-xs mt-0.5">Use camera</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              onPress={handlePickImage}
+              className="flex-1 bg-white rounded-xl border border-stone-200 p-4 active:opacity-70"
+              style={{
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.05,
+                shadowRadius: 2,
+                elevation: 1,
+              }}
+            >
+              <View className="items-center">
+                <View className="bg-blue-100 rounded-full p-3 mb-2">
+                  <ImageIcon size={24} color="#0EA5E9" />
+                </View>
+                <Text className="text-stone-700 font-semibold text-sm">Upload Image</Text>
+                <Text className="text-stone-500 text-xs mt-0.5">From gallery</Text>
+              </View>
+            </Pressable>
+          </View>
+        )}
 
         {/* Verified Zakat Toggle (only for Zakat type) */}
         {donation.type === "zakat" && (
