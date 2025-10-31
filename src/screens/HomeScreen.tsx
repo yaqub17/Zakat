@@ -477,10 +477,10 @@ const HomeScreen = ({ navigation }: Props) => {
                 <View className="bg-emerald-100 rounded-lg p-2 mr-3">
                   <Target size={20} color="#059669" />
                 </View>
-                <Text className="text-stone-800 font-semibold flex-1">Set Your Zakat Goal</Text>
+                <Text className="text-stone-800 font-semibold flex-1">Set Your Donation Goal</Text>
               </View>
               <Text className="text-stone-600 text-sm mb-4">
-                Track your annual Zakat obligation and monitor your progress throughout the year.
+                Track your annual donation obligation and monitor your progress throughout the year.
               </Text>
               <View className="gap-3">
                 <Pressable
@@ -984,6 +984,8 @@ const HomeScreen = ({ navigation }: Props) => {
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           }}
           prefillType="zakat"
+          lockType={true}
+          customTypeLabel="Donation Goal"
         />
       </Modal>
     </View>

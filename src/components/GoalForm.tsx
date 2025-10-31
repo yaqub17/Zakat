@@ -16,6 +16,8 @@ interface GoalFormProps {
   onSuccess?: () => void;
   prefillAmount?: number;
   prefillType?: "zakat" | "sadaqah";
+  lockType?: boolean; // When true, hides type selector and locks to prefillType
+  customTypeLabel?: string; // Custom label for the goal type (e.g., "Donation Goal")
 }
 
 const GOAL_TYPES = [
@@ -34,6 +36,8 @@ export const GoalForm: React.FC<GoalFormProps> = ({
   onSuccess,
   prefillAmount,
   prefillType = "zakat",
+  lockType = false,
+  customTypeLabel,
 }) => {
   const [type, setType] = useState<"zakat" | "sadaqah">(prefillType);
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["value"]>("annual");
@@ -109,31 +113,42 @@ export const GoalForm: React.FC<GoalFormProps> = ({
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <View className="p-4 space-y-4">
-          {/* Goal Type */}
-          <View>
-            <Text className="text-sm font-semibold text-stone-700 mb-2">Goal Type *</Text>
-            <View className="flex-row gap-3">
-              {GOAL_TYPES.map((goalType) => (
-                <Pressable
-                  key={goalType.value}
-                  onPress={() => setType(goalType.value)}
-                  className={`flex-1 px-4 py-3 rounded-lg border ${
-                    type === goalType.value
-                      ? "bg-emerald-50 border-emerald-600"
-                      : "bg-white border-stone-300"
-                  }`}
-                >
-                  <Text
-                    className={`text-center text-sm font-semibold ${
-                      type === goalType.value ? "text-emerald-700" : "text-stone-600"
+          {/* Goal Type - Only show if not locked */}
+          {!lockType ? (
+            <View>
+              <Text className="text-sm font-semibold text-stone-700 mb-2">Goal Type *</Text>
+              <View className="flex-row gap-3">
+                {GOAL_TYPES.map((goalType) => (
+                  <Pressable
+                    key={goalType.value}
+                    onPress={() => setType(goalType.value)}
+                    className={`flex-1 px-4 py-3 rounded-lg border ${
+                      type === goalType.value
+                        ? "bg-emerald-50 border-emerald-600"
+                        : "bg-white border-stone-300"
                     }`}
                   >
-                    {goalType.label}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      className={`text-center text-sm font-semibold ${
+                        type === goalType.value ? "text-emerald-700" : "text-stone-600"
+                      }`}
+                    >
+                      {goalType.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
             </View>
-          </View>
+          ) : (
+            <View>
+              <Text className="text-sm font-semibold text-stone-700 mb-2">Goal Type</Text>
+              <View className="bg-emerald-50 border border-emerald-600 rounded-lg px-4 py-3">
+                <Text className="text-emerald-700 text-sm font-semibold text-center">
+                  {customTypeLabel || "Donation Goal"}
+                </Text>
+              </View>
+            </View>
+          )}
 
           {/* Period */}
           <View>
@@ -168,11 +183,13 @@ export const GoalForm: React.FC<GoalFormProps> = ({
               value={name}
               onChangeText={setName}
               placeholder={
-                type === "zakat"
-                  ? "e.g., Annual Zakat 2025"
-                  : period === "monthly"
-                    ? "e.g., Monthly Sadaqah"
-                    : "e.g., Ramadan Giving Goal"
+                lockType
+                  ? `e.g., Annual Donation Goal ${new Date().getFullYear()}`
+                  : type === "zakat"
+                    ? "e.g., Annual Zakat 2025"
+                    : period === "monthly"
+                      ? "e.g., Monthly Sadaqah"
+                      : "e.g., Ramadan Giving Goal"
               }
               className="bg-white border border-stone-300 rounded-lg px-4 py-3 text-stone-800"
               placeholderTextColor="#A8A29E"
