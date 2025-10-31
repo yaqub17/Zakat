@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { Text, View, ScrollView, Pressable, Switch, Alert, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ChevronLeft, Bell, Eye, EyeOff, Calendar, Download, Users, LogOut, User } from "lucide-react-native";
+import { ChevronLeft, Bell, Eye, EyeOff, Calendar, Download, Users, LogOut, User, RotateCcw } from "lucide-react-native";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import type { RootStackScreenProps } from "@/navigation/types";
 import { api } from "@/lib/api";
@@ -131,6 +132,31 @@ const SettingsScreen = ({ navigation }: Props) => {
     );
   };
 
+  const handleResetWelcome = async () => {
+    Alert.alert(
+      "Reset Welcome Tutorial",
+      "This will show the welcome tutorial again next time you restart the app. Continue?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Reset",
+          style: "default",
+          onPress: async () => {
+            try {
+              await AsyncStorage.removeItem("@zakatify_welcome_completed");
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              Alert.alert("Success", "Welcome tutorial will show on next app restart!");
+            } catch (error) {
+              console.error("Reset welcome error:", error);
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+              Alert.alert("Error", "Failed to reset welcome tutorial.");
+            }
+          },
+        },
+      ]
+    );
+  };
+
   if (isLoading || !settings) {
     return (
       <View className="flex-1 bg-stone-50 items-center justify-center">
@@ -188,6 +214,17 @@ const SettingsScreen = ({ navigation }: Props) => {
                   <Text className="ml-3 text-red-600 font-medium">Log Out</Text>
                 </View>
                 {isLoggingOut && <ActivityIndicator size="small" color="#DC2626" />}
+              </Pressable>
+
+              {/* Debug: Reset Welcome Tutorial */}
+              <Pressable
+                onPress={handleResetWelcome}
+                className="flex-row items-center justify-between p-4 active:bg-stone-50 border-t border-stone-200"
+              >
+                <View className="flex-row items-center flex-1">
+                  <RotateCcw size={20} color="#059669" />
+                  <Text className="ml-3 text-emerald-600 font-medium">Reset Welcome Tutorial</Text>
+                </View>
               </Pressable>
             </View>
 
