@@ -152,6 +152,7 @@ export default function LoginWithEmailPassword() {
                   placeholder="Enter your name"
                   placeholderTextColor="#A8A29E"
                   cursorColor="#059669"
+                  selectionColor="#059669"
                   className="border border-stone-300 rounded-xl p-4 bg-stone-50 text-stone-800"
                   style={{ fontSize: 16 }}
                   autoCapitalize="words"
@@ -168,6 +169,7 @@ export default function LoginWithEmailPassword() {
                 placeholder="your@email.com"
                 placeholderTextColor="#A8A29E"
                 cursorColor="#059669"
+                selectionColor="#059669"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 className="border border-stone-300 rounded-xl p-4 bg-stone-50 text-stone-800"
@@ -184,6 +186,7 @@ export default function LoginWithEmailPassword() {
                 placeholder="Enter your password"
                 placeholderTextColor="#A8A29E"
                 cursorColor="#059669"
+                selectionColor="#059669"
                 secureTextEntry
                 className="border border-stone-300 rounded-xl p-4 bg-stone-50 text-stone-800"
                 style={{ fontSize: 16 }}
