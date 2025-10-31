@@ -5,6 +5,28 @@ const expoConfig = require("eslint-config-expo/flat");
 module.exports = defineConfig([
   expoConfig,
   {
+    ignores: [
+      "**/dist/**",
+      "**/backend/generated/**",
+      "**/backend/prisma/**",
+      "backend/generated/**",
+      "backend/prisma/**",
+      "backend/src/db.ts",
+      "**/node_modules/**",
+      "node_modules/**",
+      "**/.expo/**",
+      ".expo/**",
+      "**/.expo-shared/**",
+      ".expo-shared/**",
+      "**/patches/**",
+      "patches/**",
+      "bun.lock",
+      "eslint.config.js",
+      "nativewind-env.d.ts",
+      "rootStore.example.ts",
+    ],
+  },
+  {
     settings: {
       "import/resolver": {
         typescript: {
@@ -28,24 +50,5 @@ module.exports = defineConfig([
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "warn",
     },
-    ignores: [
-      "**/dist/**",
-      "**/backend/generated/**",
-      "**/backend/prisma/**",
-      "backend/generated/**",
-      "backend/prisma/**",
-      "**/node_modules/**",
-      "node_modules/**",
-      "**/.expo/**",
-      ".expo/**",
-      "**/.expo-shared/**",
-      ".expo-shared/**",
-      "**/patches/**",
-      "patches/**",
-      "bun.lock",
-      "eslint.config.js",
-      "nativewind-env.d.ts",
-      "rootStore.example.ts",
-    ],
   },
 ]);

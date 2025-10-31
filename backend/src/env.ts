@@ -52,13 +52,14 @@ export const env = validateEnv();
 /**
  * Type of the validated environment variables
  */
-export type Env = z.infer<typeof envSchema>;
+export type Env = typeof env;
 
 /**
  * Extend process.env with our environment variables
  */
 declare global {
   namespace NodeJS {
-    interface ProcessEnv extends z.infer<typeof envSchema> {}
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface ProcessEnv extends Env {}
   }
 }
