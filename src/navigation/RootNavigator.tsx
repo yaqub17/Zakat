@@ -30,11 +30,34 @@ const RootStack = createNativeStackNavigator<RootStackParamList>();
 // Create a wrapper component that handles navigation logic
 const NavigationController = () => {
   const { data: session, isPending } = authClient.useSession();
+  const [navigationKey, setNavigationKey] = useState(0);
+
+  // Force complete re-mount when session changes (login/logout)
+  useEffect(() => {
+    if (!isPending) {
+      console.log("🔄 [Navigation] Session changed, remounting navigator");
+      setNavigationKey(prev => prev + 1);
+    }
+  }, [session?.user?.id, isPending]);
+
+  if (isPending) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fafaf9" }}>
+        <ActivityIndicator size="large" color="#059669" />
+      </View>
+    );
+  }
+
+  return <NavigationHandler key={navigationKey} session={session} />;
+};
+
+// Separate component that determines and renders the correct screen
+const NavigationHandler = ({ session }: { session: any }) => {
   const [isReady, setIsReady] = useState(false);
   const [initialRouteName, setInitialRouteName] = useState<keyof RootStackParamList>("LoginModalScreen");
 
   useEffect(() => {
-    const determineInitialRoute = async () => {
+    const determineRoute = async () => {
       console.log("🔄 [Navigation] Determining initial route...");
 
       const hasSeenWelcome = await checkWelcomeStatus();
@@ -54,18 +77,17 @@ const NavigationController = () => {
 
       const hasCompletedOnboarding = await checkOnboardingStatus();
       console.log("📋 [Navigation] Session exists:", !!session);
+      console.log("📋 [Navigation] User:", session?.user?.email);
       console.log("📋 [Navigation] Onboarding complete:", hasCompletedOnboarding);
 
       setInitialRouteName(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
       setIsReady(true);
     };
 
-    if (!isPending) {
-      determineInitialRoute();
-    }
-  }, [session, isPending]);
+    determineRoute();
+  }, [session]);
 
-  if (isPending || !isReady) {
+  if (!isReady) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fafaf9" }}>
         <ActivityIndicator size="large" color="#059669" />
