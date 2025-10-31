@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, Text, TextInput, View, Image } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
 
 import { authClient } from "@/lib/authClient";
 import { useSession } from "@/lib/useSession";
@@ -12,14 +14,17 @@ export default function LoginWithEmailPassword() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { data: session } = useSession();
+  const insets = useSafeAreaInsets();
 
   const handleSignIn = async () => {
     if (!email || !password) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert("Error", "Please enter email and password");
       return;
     }
 
     setIsLoading(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       const result = await authClient.signIn.email({
         email,
@@ -27,13 +32,16 @@ export default function LoginWithEmailPassword() {
       });
 
       if (result.error) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Alert.alert("Sign In Failed", result.error.message || "Please check your credentials");
       } else {
         // Success - the auth guard will automatically redirect to the app
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setEmail("");
         setPassword("");
       }
     } catch (error) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert("Error", "An unexpected error occurred");
       console.error(error);
     } finally {
@@ -43,11 +51,13 @@ export default function LoginWithEmailPassword() {
 
   const handleSignUp = async () => {
     if (!email || !password || !name) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert("Error", "Please fill in all fields");
       return;
     }
 
     setIsLoading(true);
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
       const result = await authClient.signUp.email({
         email,
@@ -56,15 +66,18 @@ export default function LoginWithEmailPassword() {
       });
 
       if (result.error) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Alert.alert("Sign Up Failed", result.error.message || "Please try again");
       } else {
         // Success - the auth guard will automatically redirect to the app
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setEmail("");
         setPassword("");
         setName("");
         setIsSignUp(false);
       }
     } catch (error) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert("Error", "An unexpected error occurred");
       console.error(error);
     } finally {
@@ -76,74 +89,120 @@ export default function LoginWithEmailPassword() {
   // This component is only for login/signup
 
   return (
-    <KeyboardAwareScrollView>
-      <View className="w-full p-6 gap-4">
-        <Text className="text-2xl font-bold text-center mb-2">
-          {isSignUp ? "Create Account" : "Sign In"}
-        </Text>
-
-        {isSignUp && (
-          <View>
-            <Text className="text-sm font-medium mb-2 text-gray-700">Name</Text>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              placeholder="Enter your name"
-              placeholderTextColor="#9CA3AF"
-              className="border border-gray-300 rounded-lg p-4 bg-white"
-              autoCapitalize="words"
-              editable={!isLoading}
+    <View className="flex-1 bg-stone-50" style={{ paddingTop: insets.top }}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center", paddingBottom: insets.bottom + 20 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View className="px-6 py-8">
+          {/* Logo and Header */}
+          <View className="items-center mb-8">
+            <Image
+              source={require("../../assets/image-1761845915.png")}
+              style={{ width: 100, height: 100, marginBottom: 16 }}
+              resizeMode="contain"
             />
+            <Text className="text-3xl font-bold text-emerald-800 mb-2">
+              {isSignUp ? "Join Zakatify" : "Welcome Back"}
+            </Text>
+            <Text className="text-stone-600 text-center text-sm">
+              {isSignUp ? "Create your account to start tracking" : "Sign in to continue your charitable journey"}
+            </Text>
           </View>
-        )}
 
-        <View>
-          <Text className="text-sm font-medium mb-2 text-gray-700">Email</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="Enter your email"
-            placeholderTextColor="#9CA3AF"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            className="border border-gray-300 rounded-lg p-4 bg-white"
-            editable={!isLoading}
-          />
+          {/* Form Card */}
+          <View className="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+            {isSignUp && (
+              <View className="mb-4">
+                <Text className="text-sm font-semibold mb-2 text-stone-700">Name</Text>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Enter your name"
+                  placeholderTextColor="#A8A29E"
+                  className="border border-stone-300 rounded-xl p-4 bg-stone-50 text-stone-800"
+                  style={{ fontSize: 16 }}
+                  autoCapitalize="words"
+                  editable={!isLoading}
+                />
+              </View>
+            )}
+
+            <View className="mb-4">
+              <Text className="text-sm font-semibold mb-2 text-stone-700">Email</Text>
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                placeholder="your@email.com"
+                placeholderTextColor="#A8A29E"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                className="border border-stone-300 rounded-xl p-4 bg-stone-50 text-stone-800"
+                style={{ fontSize: 16 }}
+                editable={!isLoading}
+              />
+            </View>
+
+            <View className="mb-6">
+              <Text className="text-sm font-semibold mb-2 text-stone-700">Password</Text>
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                placeholderTextColor="#A8A29E"
+                secureTextEntry
+                className="border border-stone-300 rounded-xl p-4 bg-stone-50 text-stone-800"
+                style={{ fontSize: 16 }}
+                editable={!isLoading}
+              />
+            </View>
+
+            <Pressable
+              onPress={isSignUp ? handleSignUp : handleSignIn}
+              disabled={isLoading}
+              className={`rounded-xl items-center justify-center ${
+                isLoading ? "bg-emerald-400" : "bg-emerald-600"
+              }`}
+              style={{
+                paddingVertical: 16,
+                shadowColor: "#059669",
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+                elevation: 4,
+              }}
+            >
+              <Text className="text-white font-bold text-base">
+                {isLoading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
+              </Text>
+            </Pressable>
+          </View>
+
+          {/* Switch Mode */}
+          <View className="mt-6 items-center">
+            <Pressable
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setIsSignUp(!isSignUp);
+              }}
+              disabled={isLoading}
+              className="active:opacity-70"
+            >
+              <Text className="text-emerald-700 font-medium text-sm">
+                {isSignUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
+              </Text>
+            </Pressable>
+          </View>
+
+          {/* Info Card */}
+          <View className="mt-6 bg-emerald-50 rounded-xl p-4 border border-emerald-200">
+            <Text className="text-emerald-800 text-xs text-center leading-5">
+              Track your Zakat and Sadaqah with ease.{"\n"}
+              Built with ❤️ for the Muslim community.
+            </Text>
+          </View>
         </View>
-
-        <View>
-          <Text className="text-sm font-medium mb-2 text-gray-700">Password</Text>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Enter your password"
-            placeholderTextColor="#9CA3AF"
-            secureTextEntry
-            className="border border-gray-300 rounded-lg p-4 bg-white"
-            editable={!isLoading}
-          />
-        </View>
-
-        <Pressable
-          onPress={isSignUp ? handleSignUp : handleSignIn}
-          disabled={isLoading}
-          className={`p-4 rounded-lg items-center ${isLoading ? "bg-blue-300" : "bg-blue-500"}`}
-        >
-          <Text className="text-white font-semibold text-base">
-            {isLoading ? "Loading..." : isSignUp ? "Sign Up" : "Sign In"}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={() => setIsSignUp(!isSignUp)}
-          disabled={isLoading}
-          className="items-center"
-        >
-          <Text className="text-blue-500 text-sm">
-            {isSignUp ? "Already have an account? Sign In" : "Don't have an account? Sign Up"}
-          </Text>
-        </Pressable>
-      </View>
-    </KeyboardAwareScrollView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
