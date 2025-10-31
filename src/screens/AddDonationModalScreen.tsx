@@ -8,12 +8,14 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
+  Image,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { X, Calendar } from "lucide-react-native";
+import { X, Calendar, Camera, Image as ImageIcon, FileText, Sparkles } from "lucide-react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 
 import { api } from "@/lib/api";
 import type { RootStackScreenProps } from "@/navigation/types";
@@ -57,6 +59,8 @@ const AddDonationModalScreen = ({ navigation }: Props) => {
   });
 
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [receiptImage, setReceiptImage] = useState<string | null>(null);
+  const [isProcessingOCR, setIsProcessingOCR] = useState(false);
 
   const createMutation = useMutation({
     mutationFn: (data: CreateDonationRequest) => api.post("/api/donations", data),
