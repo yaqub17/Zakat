@@ -124,7 +124,9 @@ Zakatify helps Muslims manage their charitable giving by:
   - Emerald green branding throughout
 
 - **Profile & Settings**: Comprehensive preference management
-  - **Account Management** - View signed-in user email and logout functionality with confirmation
+  - **Account Management** - View signed-in user email and secure logout functionality with confirmation
+  - **Secure Logout** - Sign out clears session and returns to login screen immediately
+  - **Session Protection** - App requires authentication; all features disabled when logged out
   - **Annual Zakat Reminder Toggle** - Enable/disable Zakat due date notifications
   - **Calendar Type Selection** - Choose between Hijri (Islamic lunar) or Gregorian calendar for reminders
   - **Privacy Mode** - Toggle between public impact stats or private donation amounts
@@ -150,8 +152,15 @@ Zakatify helps Muslims manage their charitable giving by:
 - **Bun** runtime
 - **Hono** web framework
 - **Prisma** ORM with SQLite database
-- **Better Auth** for authentication
+- **Better Auth** for authentication with session management
 - **Zod** for validation
+
+### Authentication Flow
+- **Login Required**: Users must sign in to access the app
+- **Session Guard**: RootNavigator checks authentication state on mount
+- **Auto-redirect**: Logging out automatically returns to login screen
+- **Session Persistence**: Better Auth maintains secure session tokens
+- **Protected Routes**: All app features disabled until authenticated
 
 ## Architecture
 
@@ -172,12 +181,13 @@ Zakatify helps Muslims manage their charitable giving by:
 - `POST /api/zakat/calculate` - Zakat calculation engine
 
 ### Navigation
-5 main screens:
-1. **Dashboard** (Home) - Overview and quick actions
-2. **Donations** - Full donation history and management
-3. **Zakat** - Calculator and asset management
-4. **Profile** - Quick access to settings and preferences
-5. **Settings** - Comprehensive preference management (reminders, privacy, export)
+6 main screens:
+1. **Login** - Secure authentication (email/password)
+2. **Dashboard** (Home) - Overview and quick actions (requires auth)
+3. **Donations** - Full donation history and management (requires auth)
+4. **Zakat** - Calculator and asset management (requires auth)
+5. **Profile** - Quick access to settings and preferences (requires auth)
+6. **Settings** - Comprehensive preference management (reminders, privacy, export, logout)
 
 ## Design Philosophy
 

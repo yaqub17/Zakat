@@ -29,7 +29,7 @@ export default function LoginWithEmailPassword() {
       if (result.error) {
         Alert.alert("Sign In Failed", result.error.message || "Please check your credentials");
       } else {
-        Alert.alert("Success", "Signed in successfully!");
+        // Success - the auth guard will automatically redirect to the app
         setEmail("");
         setPassword("");
       }
@@ -58,7 +58,7 @@ export default function LoginWithEmailPassword() {
       if (result.error) {
         Alert.alert("Sign Up Failed", result.error.message || "Please try again");
       } else {
-        Alert.alert("Success", "Account created successfully!");
+        // Success - the auth guard will automatically redirect to the app
         setEmail("");
         setPassword("");
         setName("");
@@ -72,33 +72,8 @@ export default function LoginWithEmailPassword() {
     }
   };
 
-  const handleSignOut = async () => {
-    try {
-      await authClient.signOut();
-      Alert.alert("Success", "Signed out successfully!");
-    } catch (error) {
-      Alert.alert("Error", "Failed to sign out");
-      console.error(error);
-    }
-  };
-
-  // If user is already logged in, show sign out button
-  if (session) {
-    return (
-      <KeyboardAwareScrollView>
-        <View className="w-full p-6 gap-4">
-          <View className="bg-green-50 p-4 rounded-lg border border-green-200">
-            <Text className="text-lg font-semibold mb-1">Signed in as:</Text>
-            <Text className="text-base">{session.user.name}</Text>
-            <Text className="text-sm text-gray-600">{session.user.email}</Text>
-          </View>
-          <Pressable onPress={handleSignOut} className="bg-red-500 p-4 rounded-lg items-center">
-            <Text className="text-white font-semibold text-base">Sign Out</Text>
-          </Pressable>
-        </View>
-      </KeyboardAwareScrollView>
-    );
-  }
+  // Login screen should not show sign out - that's handled in settings
+  // This component is only for login/signup
 
   return (
     <KeyboardAwareScrollView>

@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, ActivityIndicator, View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { BlurView } from "expo-blur";
@@ -15,29 +15,60 @@ import LoginModalScreen from "@/screens/LoginModalScreen";
 import AddDonationModalScreen from "@/screens/AddDonationModalScreen";
 import OnboardingScreen, { checkOnboardingStatus } from "@/screens/OnboardingScreen";
 import SettingsScreen from "@/screens/SettingsScreen";
+import { authClient } from "@/lib/authClient";
 
 /**
  * RootStackNavigator
  * The root navigator for the app, which contains the bottom tab navigator and all the screens inside it
+ * Now includes authentication guard - users must be logged in to access the app
  */
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 const RootNavigator = () => {
   const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
+  const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
-    // Check onboarding status on mount
+    // Check both auth and onboarding status on mount
     const checkStatus = async () => {
+      // If no session, go to login
+      if (!session) {
+        setInitialRoute("LoginModalScreen");
+        return;
+      }
+
+      // If session exists, check onboarding
       const hasCompletedOnboarding = await checkOnboardingStatus();
       setInitialRoute(hasCompletedOnboarding ? "Tabs" : "OnboardingScreen");
     };
-    checkStatus();
-  }, []);
 
-  // Wait for initial route to be determined
-  if (!initialRoute) {
-    return null;
+    if (!isPending) {
+      checkStatus();
+    }
+  }, [session, isPending]);
+
+  // Wait for auth and initial route to be determined
+  if (isPending || !initialRoute) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#fafaf9" }}>
+        <ActivityIndicator size="large" color="#059669" />
+      </View>
+    );
   }
 
+  // If not logged in, only show login screen
+  if (!session) {
+    return (
+      <RootStack.Navigator initialRouteName="LoginModalScreen">
+        <RootStack.Screen
+          name="LoginModalScreen"
+          component={LoginModalScreen}
+          options={{ headerShown: false }}
+        />
+      </RootStack.Navigator>
+    );
+  }
+
+  // If logged in, show full app
   return (
     <RootStack.Navigator initialRouteName={initialRoute}>
       <RootStack.Screen
@@ -53,7 +84,7 @@ const RootNavigator = () => {
       <RootStack.Screen
         name="LoginModalScreen"
         component={LoginModalScreen}
-        options={{ presentation: "modal", title: "Login" }}
+        options={{ headerShown: false }}
       />
       <RootStack.Screen
         name="AddDonationModalScreen"

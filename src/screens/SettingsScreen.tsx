@@ -109,6 +109,7 @@ const SettingsScreen = ({ navigation }: Props) => {
               setIsLoggingOut(true);
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
+              // Sign out from Better Auth
               await authClient.signOut();
 
               // Clear all cached data
@@ -116,13 +117,12 @@ const SettingsScreen = ({ navigation }: Props) => {
 
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
-              // Navigate back to the main screen
-              navigation.goBack();
+              // The auth guard in RootNavigator will automatically redirect to login screen
+              // No need to navigate manually - the session state change will trigger it
             } catch (error) {
               console.error("Logout error:", error);
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
               Alert.alert("Error", "Failed to log out. Please try again.");
-            } finally {
               setIsLoggingOut(false);
             }
           },

@@ -6,15 +6,33 @@ bun install v1.2.19 (aad3abea)
 $ prisma generate
 Environment variables loaded from .env
 Prisma schema loaded from prisma/schema.prisma
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.17.1 -> 6.18.0                      │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
 
-✔ Generated Prisma Client (v6.17.1) to ./generated/prisma in 949ms
+✔ Generated Prisma Client (v6.17.1) to ./generated/prisma in 134ms
 
 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
 
 Tip: Need your database queries to be 1000x faster? Accelerate offers you that and more: https://pris.ly/tip-2-accelerate
 
 
-Checked 760 installs across 702 packages (no changes) [2.70s]
++ @types/bun@1.2.23
++ prisma@6.17.1
++ @better-auth/expo@1.3.24
++ @hono/node-server@1.12.0
++ @hono/zod-validator@0.7.3
++ @prisma/adapter-better-sqlite3@6.17.1
++ @prisma/client@6.17.1
++ better-auth@1.3.24
++ hono@4.6.0
++ zod@4.1.11
++ typescript@5.8.3
+
+691 packages installed [7.57s]
 Starting server in dev mode with hot reload...
 $ NODE_ENV=development bun run --hot src/index.ts
 Failed to find Response internal state key
@@ -34,52 +52,7 @@ Failed to find Response internal state key
 ⚙️  Mounting settings routes at /api/settings
 🕌 Mounting zakat routes at /api/zakat
 📊 Mounting dashboard routes at /api/dashboard
-⚙️  Starting server...
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📍 Environment: development
-🚀 Server is running on port 3000
-🔗 Base URL: http://localhost:3000
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-📚 Available endpoints:
-  🔐 Auth:        /api/auth/*
-  📤 Upload:      POST /api/upload/image
-  💎 Assets:      GET/POST/PATCH/DELETE /api/assets
-  🎁 Donations:   GET/POST/PATCH/DELETE /api/donations
-  🎯 Goals:       GET/POST/PATCH/DELETE /api/goals
-  ⚙️  Settings:    GET/PUT /api/settings
-  🕌 Zakat:       POST /api/zakat/calculate
-  📊 Dashboard:   GET /api/dashboard
-  💚 Health:      GET /health
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-<-- GET /api/dashboard
-<-- GET /api/goals
---> GET /api/goals [32m200[0m 19ms
---> GET /api/dashboard [32m200[0m 32ms
-<-- GET /api/donations
---> GET /api/donations [32m200[0m 6ms
-<-- GET /api/assets
-<-- GET /api/settings
---> GET /api/assets [32m200[0m 4ms
---> GET /api/settings [32m200[0m 5ms
-Failed to find Response internal state key
-✅ Environment variables validated successfully
-🔐 [Auth] Initializing Better Auth...
-✅ [Auth] Better Auth initialized
-🔗 [Auth] Base URL: https://preview-weshthdujnes.share.sandbox.dev
-🌐 [Auth] Trusted origins: vibecode://, http://localhost:3000, https://preview-weshthdujnes.share.sandbox.dev
-📁 [Upload] Uploads directory exists: /home/user/workspace/backend/uploads
-🔧 Initializing Hono application...
-🔐 Mounting Better Auth handler at /api/auth/*
-📁 Serving static files from uploads/ directory
-📤 Mounting upload routes at /api/upload
-💎 Mounting assets routes at /api/assets
-🎁 Mounting donations routes at /api/donations
-🎯 Mounting goals routes at /api/goals
-⚙️  Mounting settings routes at /api/settings
-🕌 Mounting zakat routes at /api/zakat
-📊 Mounting dashboard routes at /api/dashboard
+🥇 Mounting gold price routes at /api/gold-price
 ⚙️  Starting server...
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 📍 Environment: development
@@ -136,3 +109,23 @@ Failed to find Response internal state key
   💚 Health:      GET /health
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+<-- GET /api/dashboard
+<-- GET /api/goals
+--> GET /api/goals [32m200[0m 16ms
+--> GET /api/dashboard [32m200[0m 28ms
+<-- GET /api/settings
+--> GET /api/settings [32m200[0m 4ms
+<-- GET /api/auth/get-session
+--> GET /api/auth/get-session [32m200[0m 9ms
+<-- POST /api/auth/sign-out
+--> POST /api/auth/sign-out [32m200[0m 14ms
+<-- GET /api/auth/get-session
+--> GET /api/auth/get-session [32m200[0m 1ms
+<-- GET /api/settings
+--> GET /api/settings [33m401[0m 0ms
+<-- GET /api/settings
+--> GET /api/settings [33m401[0m 0ms
+<-- GET /api/dashboard
+--> GET /api/dashboard [33m401[0m 1ms
+<-- GET /api/goals
+--> GET /api/goals [33m401[0m 0ms
