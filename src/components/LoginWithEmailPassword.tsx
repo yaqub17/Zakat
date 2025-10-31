@@ -23,6 +23,10 @@ export default function LoginWithEmailPassword() {
       return;
     }
 
+    console.log("🔐 [Login] Starting sign in process...");
+    console.log("🔐 [Login] Email:", email);
+    console.log("🔐 [Login] Backend URL:", process.env.EXPO_PUBLIC_VIBECODE_BACKEND_URL);
+
     setIsLoading(true);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     try {
@@ -31,16 +35,21 @@ export default function LoginWithEmailPassword() {
         password,
       });
 
+      console.log("🔐 [Login] Sign in result:", JSON.stringify(result, null, 2));
+
       if (result.error) {
+        console.error("❌ [Login] Sign in error:", result.error);
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         Alert.alert("Sign In Failed", result.error.message || "Please check your credentials");
       } else {
+        console.log("✅ [Login] Sign in successful!");
         // Success - the auth guard will automatically redirect to the app
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setEmail("");
         setPassword("");
       }
     } catch (error) {
+      console.error("❌ [Login] Unexpected error during sign in:", error);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       Alert.alert("Error", "An unexpected error occurred");
       console.error(error);
