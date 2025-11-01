@@ -34,3 +34,10 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Prisma generated files (bunx prisma generate)
 /generated/prisma
+
+# Database files (don't commit local database)
+*.db
+*.db-journal
+
+# Uploads directory (user-generated content)
+uploads/

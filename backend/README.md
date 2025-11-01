@@ -2,6 +2,23 @@
 
 This backend server powers the Frontend Expo app with a minimal, fast Hono server. It provides authentication via Better Auth, JSON REST endpoints via Hono, and persistence via Prisma+SQLite.
 
+## 🚀 Production Deployment
+
+For TestFlight and App Store releases, deploy to Railway:
+
+```bash
+./deploy.sh
+```
+
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for complete instructions.
+
+**Quick steps:**
+1. Push backend to GitHub
+2. Deploy to Railway (https://railway.app/new)
+3. Configure environment variables
+4. Add volume for database persistence
+5. Update `EXPO_PUBLIC_VIBECODE_BACKEND_URL` in Vibecode ENV tab
+
 ## Stack and key decisions
 
 - Runtime: Bun with TypeScript

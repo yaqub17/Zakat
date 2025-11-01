@@ -444,13 +444,55 @@ Potential features for v2:
 - [ ] Edit asset functionality
 - [ ] Persistent debt tracking (currently session-based)
 
+## Production Deployment
+
+### Backend Deployment to Railway
+
+For TestFlight and App Store releases, you'll need to deploy the backend to a production server. Railway is the recommended option:
+
+**Quick Start:**
+```bash
+cd backend
+./deploy.sh
+```
+
+**Manual Deployment:**
+1. Create a GitHub repository for the backend
+2. Push the backend code to GitHub
+3. Deploy to Railway (https://railway.app/new)
+4. Configure environment variables
+5. Add a volume for SQLite database persistence
+6. Update `EXPO_PUBLIC_VIBECODE_BACKEND_URL` in Vibecode ENV tab
+
+For detailed instructions, see: **[backend/DEPLOYMENT.md](backend/DEPLOYMENT.md)**
+
+### Environment Variables for Production
+
+The app requires these environment variables to be set in Vibecode's ENV tab:
+
+- `EXPO_PUBLIC_VIBECODE_BACKEND_URL` - Your Railway backend URL (e.g., https://zakatify-backend.up.railway.app)
+- API keys for AI features (OpenAI, Anthropic, etc.)
+
+### Why Deployment is Needed
+
+The development backend uses a sandbox URL (`preview-*.share.sandbox.dev`) that only works within Vibecode's development environment. TestFlight builds need a publicly accessible backend URL.
+
 ## Support
 
 For questions or issues, please reach out through the Vibecode app.
 
 ## Recent Changes
 
-### Authentication & Error Handling (Latest)
+### Production Deployment Setup (Latest)
+- **Railway Deployment Guide**: Complete step-by-step guide for deploying backend to production
+- **Dockerfile Configuration**: Production-ready Docker setup with Bun runtime
+- **Database Persistence**: SQLite volume configuration for Railway
+- **Automated Migrations**: Startup script runs database migrations automatically
+- **Environment Variables**: Production environment configuration documented
+- **Deployment Script**: Quick-start script (`deploy.sh`) for easy deployment
+- **TestFlight Ready**: Backend can now be deployed for App Store/TestFlight releases
+
+### Authentication & Error Handling
 - **Enhanced Auth Client Logging**: Added detailed logging to track authentication requests and errors
 - **Better Error Messages**: Improved error handling with specific messages for connection issues
 - **Fixed Lint Configuration**: Resolved ESLint issues with generated Prisma files and zod imports
