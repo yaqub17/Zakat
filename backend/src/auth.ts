@@ -40,4 +40,4 @@ export const auth = betterAuth({
 });
 console.log("✅ [Auth] Better Auth initialized");
 console.log(`🔗 [Auth] Base URL: ${env.BACKEND_URL}`);
-console.log(`🌐 [Auth] Trusted origins: ${auth.options.trustedOrigins?.join(", ")}`);
+console.log(`🌐 [Auth] Trusted origins: vibecode://, http://localhost:3000, ${env.BACKEND_URL}`);
