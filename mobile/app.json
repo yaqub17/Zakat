@@ -5,7 +5,7 @@
     "scheme": "zakatify",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/image-1761845915.png",
+    "icon": "./icon.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/image-1761845915.png",
@@ -14,8 +14,14 @@
     },
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.zakatify.app"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.vibecode.zakatify-jvz7vv",
+      "buildNumber": "3",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Zakatify uses the camera to capture photos inside the app before you publish them.",
+        "NSPhotoLibraryUsageDescription": "Zakatify accesses your photo library to let you choose media that appears in the app.",
+        "NSMicrophoneUsageDescription": "Zakatify uses the microphone to record audio tracks that the app attaches to your creations."
+      }
     },
     "android": {
       "edgeToEdgeEnabled": true,
