@@ -16,11 +16,12 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.vibecode.zakatify-jvz7vv",
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
-        "NSCameraUsageDescription": "Zakatify uses the camera to capture photos inside the app before you publish them.",
-        "NSPhotoLibraryUsageDescription": "Zakatify accesses your photo library to let you choose media that appears in the app.",
-        "NSMicrophoneUsageDescription": "Zakatify uses the microphone to record audio tracks that the app attaches to your creations."
+        "NSCameraUsageDescription": "Zakatify uses the camera to capture receipt photos for your donation records.",
+        "NSPhotoLibraryUsageDescription": "Zakatify accesses your photo library to attach receipt images to your donation records.",
+        "NSMicrophoneUsageDescription": "Zakatify uses the microphone to record audio notes for your donations.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -29,7 +30,40 @@
         "foregroundImage": "./assets/image-1761845915.png",
         "backgroundColor": "#059669"
       },
-      "package": "com.zakatify.app"
+      "package": "com.zakatify.app",
+      "versionCode": 4,
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "INTERNET",
+        "VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-image-picker",
+      "expo-document-picker",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#059669",
+          "image": "./assets/image-1761845915.png",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    },
+    "owner": "zakatify",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": ""
     }
   }
 }
